@@ -48,5 +48,11 @@ po/*~
 # RStudio Connect folder
 rsconnect/
 
-# Mac file system
+# File system
 .DS_Store
+SelSWIDM_files/*
+data/old/*
+
+# output files
+*.html
+
