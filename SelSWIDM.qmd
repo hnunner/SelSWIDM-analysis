@@ -1,0 +1,20 @@
+---
+title: "SelSWIDM"
+format: html
+---
+
+# Introduction
+
+# The model
+
+# Results
+
+```{r}
+ss <- read.csv("./data/simulation-summary.csv", sep = ";")
+
+
+
+
+
+
+```
