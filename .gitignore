@@ -51,8 +51,12 @@ rsconnect/
 # File system
 .DS_Store
 SelSWIDM_files/*
-data/old/*
+data/*
+
+# extensions
+_extensions/*
 
 # output files
 *.html
+
 
