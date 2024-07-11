@@ -1,10 +1,37 @@
 ---
+# Head
 title: "Selective Contact Reduction and Its Mitigating Effects on Disease Transmission Dynamics in Adaptive Social Networks"
-format: html
+author:
+  - Hendrik Nunner
+  - TBD
+affiliation: "Institute for Multimedia and Interactive Systems (IMIS), University of Lübeck, Germany"
+date: "`r Sys.Date()`"
+
+# general setup
+number-sections: true
+
+# citations
+bibliography: references.bib
+csl: apa7.csl
+
+# render formats
+format: 
+  html:
+    code-fold: true
+    lang: en
+  pdf:
+    documentclass: article
+    lang: en
+papersize: "a4paper"
+fontsize: 11pt
+
+# extensions
 filters:
   - pseudocode
+  
+# custom parameters
 params:
-  eval_chunks: true
+  eval_chunks: false  # set to false, if (lengthy) analyses ought to be omitted
 ---
 
 ```{r setup}
@@ -38,6 +65,8 @@ knitr::opts_chunk$set(echo = TRUE, eval = params$eval_chunks)
 
 
 # The model
+
+The model is an extension of the *Small World Infectious Disease Model* (*SWIDM*) by @nunner2022homophily.
 
 ## Dynamics of disease transmission and network formation
 
@@ -155,6 +184,7 @@ Consequently, agents with risk perception values ($r$) below $1$ underestimate, 
 
 @alg-mainloop shows the main loop.
 
+<!-- pseudocode reference: https://github.com/leovan/quarto-pseudocode -->
 ```pseudocode
 #| html-indent-size: "1.2em"
 #| html-comment-delimiter: "//"
@@ -166,21 +196,17 @@ Consequently, agents with risk perception values ($r$) below $1$ underestimate, 
 #| label: alg-mainloop
 
 \begin{algorithm}
-\caption{Main loop}
+\caption{GenerateData}
 \begin{algorithmic}
-\Function{simulate}{$maxI$}
-  \State $i = 0$
-  \While{$i < maxI$}
-    \State \Call{initSimulation}
-    \State \Call{simulateSocialNetworkDynamics}{$5$}
-  \EndWhile
-\EndFunction
-\Function{simulateSocialNetworkDynamics}{$maxT$}
-  \State $t = 0$
-  \While{$t < maxT$}
-    \State \Call{initSimulation}
-    \State \Call{simulateSocialNetworkDynamics}{$5$}
-  \EndWhile
+\Function{GenerateData}{$outbreaks$}
+  \State $currentOutbreak = 0$
+  \If{$currentOutbreak < outbreaks$}
+    \State \Call{InitSimulation}{}
+    \State \Call{SimulateSocialNetworkDynamics}{$5$}
+    \State \Call{SimulateEpidemic}{}
+    \State \Call{SimulateSocialNetworkDynamics}{$5$}
+    \State $currentOutbreak = currentOutbreak + 1$
+  \EndIf
 \EndFunction
 \end{algorithmic}
 \end{algorithm}
@@ -1167,3 +1193,10 @@ stargazer(model1, model2, model3, model4, model5, type = "html", out = "regressi
           add.lines = list(c("R-squared", summary(model1)$r.squared, summary(model2)$r.squared, summary(model3)$r.squared, summary(model4)$r.squared)))
 
 ```
+
+
+<!-- references -->
+# References
+
+::: {#refs}
+:::
