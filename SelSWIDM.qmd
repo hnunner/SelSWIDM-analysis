@@ -19,9 +19,7 @@ format:
   html:
     code-fold: true
     lang: en
-  pdf:
-    documentclass: article
-    lang: en
+    css: styles.css
 papersize: "a4paper"
 fontsize: 11pt
 
@@ -127,6 +125,15 @@ s_{i} =
 0 & \text{if } i \text{ is recovered.}
 \end{cases}
 $$
+
+<div class="todo">
+**To-Do:** Double check concept of global information with other approaches, such as 
+
+* [Epidemic spreading under game-based self-quarantine behaviors: The different effects of local and global information](https://pubs.aip.org/aip/cha/article-abstract/34/1/013112/2932961/Epidemic-spreading-under-game-based-self?redirectedFrom=PDF)
+* [Elicit](https://elicit.com/notebook/461ced77-77b0-42ad-9b69-24ed9b618d07)
+* HCII presentation Sydney
+
+</div>
 
 <span style="color:red">Global information is the perceived risk of disease prevalence. That is, susceptible agents transform actual prevalence of the disease ($\frac{\left| I \right|}{\left| N \right|}$) into a subjectively perceived risk of disease prevlance, depending on their disease state and (if susceptible) number of neighbors:</span>
 
