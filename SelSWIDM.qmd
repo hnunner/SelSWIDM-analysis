@@ -29,7 +29,7 @@ filters:
   
 # custom parameters
 params:
-  eval_chunks: false  # set to false, if (lengthy) analyses ought to be omitted
+  eval_chunks: true  # set to false, if (lengthy) analyses ought to be omitted
 ---
 
 ```{r setup}
@@ -87,7 +87,7 @@ $$
 Social benefit is defined as the sum of weighted benefits for direct ties and weighted benefits for the proportion of closed triads of agent $i$:
 
 $$
-B_{i} = b_{1} \cdot t_{i} + b_{2} \cdot \left( 1 - 2 \cdot \frac{\left| x_{i} - \alpha \right|}{\max\left(\alpha, 1 - \alpha \right)} \right),
+B_{i} = b_{1} \cdot t_{i} + b_{2} \cdot \left[ 1 - 2 \cdot \frac{\left| x_{i} - \alpha \right|}{\max\left(\alpha, 1 - \alpha \right)} \right],
 $$
 
 with $x_{i}$ denoting the actual proportion of closed triads $i$ belongs to, $\alpha$ the preferred proportion of closed triads, and $t_{i}$ the number of ties agent $i$ possesses.
@@ -101,27 +101,16 @@ $$
 Perceived disease risk is based on <span style="color:red">a weighted sum of</span> local <span style="color:red">and global</span> information:
 
 $$
-D_{i} = \textcolor{red}{d_{1} \cdot (}p_{i} \cdot s_{i}\textcolor{red}{) + d_{2} \cdot P_{I_{i}}}.
+D_{i} = \textcolor{red}{d_{1} \cdot }D_{i}^{local}\textcolor{red}{ + d_{2} \cdot D_{i}^{global}}.
 $$
 
-Local information is defined as the product of perceived probability to get infected and perceived severity of the disease. That is, susceptible agents transform actual probability to get infected $\pi$ into a subjective version of the same, depending on their disease state:
+Local information is defined as the product of perceived probability to get infected and perceived severity of the disease. That is, susceptible agents transform actual probability to get infected $\pi$ and actual severity of the disease ($\sigma$) into a subjective version of the same, depending on their disease state:
 
 $$
-p_i =
+D_{i}^{local} =
 \begin{cases}
-\pi_{i}^{2-r} & \text{if } i \text{ is susceptible,} \\
+\pi_{i}^{2-r} \cdot \sigma^{r} & \text{if } i \text{ is susceptible,} \\
 1 & \text{if } i \text{ is infected,} \\
-0 & \text{if } i \text{ is recovered.}
-\end{cases}
-$$
-
-Furthermore, agents transform actual severity of the disease ($\sigma$) into a subjective version of the same, depending on their disease state:
-
-$$
-s_{i} =
-\begin{cases}
-\sigma^{r} & \text{if } i \text{ is susceptible,} \\
-\sigma & \text{if } i \text{ is infected,} \\
 0 & \text{if } i \text{ is recovered.}
 \end{cases}
 $$
@@ -135,12 +124,12 @@ $$
 
 </div>
 
-<span style="color:red">Global information is the perceived risk of disease prevalence. That is, susceptible agents transform actual prevalence of the disease ($\frac{\left| I \right|}{\left| N \right|}$) into a subjectively perceived risk of disease prevlance, depending on their disease state and (if susceptible) number of neighbors:</span>
+<span style="color:red">Global information is the perceived risk of disease prevalence. That is, susceptible agents transform actual prevalence of the disease ($\frac{\left| I \right|}{\left| N \right|}$) into a subjectively perceived risk of disease prevlance, depending on their disease state and if susceptible the infectivity of the disease ($\gamma$), the number of neighbors, and the severity of the disease:</span>
 
 $$
 \textcolor{red}{P_{I_{i}} =
 \begin{cases}
-t_{i} \cdot \left( \frac{\left| I \right|}{\left| N \right|} \right) ^{2-r} & \text{if } i \text{ is susceptible,} \\
+\left[1 - \left[1 - \gamma \cdot \frac{|I|}{|N|}\right]^{t_i}\right]^{2-r} \cdot \sigma^r  & \text{if } i \text{ is susceptible,} \\
 0 & \text{if } i \text{ is infected,} \\
 0 & \text{if } i \text{ is recovered.}
 \end{cases}}
@@ -262,8 +251,10 @@ Consequently, agents with risk perception values ($r$) below $1$ underestimate, 
 
 read_ss_data <- function() {
   return(read.csv("./data/simulation-summary.csv", sep = ";") %>% 
-           filter(net.pathlength.pre.epidemic.av < 10,
-                  nb.gamma <= 0.25) %>% 
+           filter(
+             net.pathlength.pre.epidemic.av < 10 #,
+             # nb.gamma <= 0.25
+           ) %>% 
            mutate(nb.N = 80)
          )
 }
@@ -454,19 +445,19 @@ ss <- read_ss_data() %>%
   mutate(
     nb.selective    = factor(if_else(nb.selective == "true", "selective", "random")), 
     nb.isselective  = if_else(nb.selective == "selective", 1, 0), 
-    # nb.gamma.bin    = cut(nb.gamma, breaks = seq(0.05, 0.40, length.out = 8), include.lowest = TRUE,
-    #                       labels = c("0.05-0.10", "0.10-0.15", "0.15-0.20", "0.20-0.25", "0.25-0.30", "0.30-0.35", "0.35-0.40"))
-    nb.gamma.bin    = cut(nb.gamma, breaks = seq(0.05, 0.25, length.out = 5), include.lowest = TRUE,
-    labels = c("0.05-0.10", "0.10-0.15", "0.15-0.20", "0.20-0.25"))
+    nb.gamma.bin    = cut(nb.gamma, breaks = seq(0.05, 0.40, length.out = 8), include.lowest = TRUE,
+                          labels = c("0.05-0.10", "0.10-0.15", "0.15-0.20", "0.20-0.25", "0.25-0.30", "0.30-0.35", "0.35-0.40"))
+    # nb.gamma.bin    = cut(nb.gamma, breaks = seq(0.05, 0.25, length.out = 5), include.lowest = TRUE,
+    # labels = c("0.05-0.10", "0.10-0.15", "0.15-0.20", "0.20-0.25"))
   )
 custom_labeller <- labeller(
   nb.gamma.bin = c("0.05-0.10" = "gamma=0.05-0.10", 
                    "0.10-0.15" = "gamma=0.10-0.15", 
                    "0.15-0.20" = "gamma=0.15-0.20", 
-                   "0.20-0.25" = "gamma=0.20-0.25") 
-                   # "0.25-0.30" = "gamma=0.25-0.30",
-                   # "0.30-0.35" = "gamma=0.30-0.35",
-                   # "0.35-0.40" = "gamma=0.35-0.40")
+                   "0.20-0.25" = "gamma=0.20-0.25", 
+                   "0.25-0.30" = "gamma=0.25-0.30",
+                   "0.30-0.35" = "gamma=0.30-0.35",
+                   "0.35-0.40" = "gamma=0.35-0.40")
 )
 ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
   geom_violin(alpha = 0.5) +
