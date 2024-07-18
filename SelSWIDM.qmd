@@ -76,13 +76,13 @@ $$
 
 with $\gamma$ being the probability to get infected per single contact and $t_{i_{I}}$ the number of infected neighbors. If an agent is infected and has been infected for a fixed number of time steps ($\tau$), the agent recovers. If an agent is recovered, the agent cannot get re-infected until the simulation run ends. Note that the random order ensures that all nodes get an equal chance to be processed first, as later processed agents may have an increased number of infectious neighbors than if they had been processed earlier.
 
-<span style="color:red">The risk of infection of agent $i$ through disease prevalence $\left( \frac{\left| I \right|}{\left| N \right|} \right)$:</span>
+<span style="color:red">The risk of infection of agent $i$ through disease prevalence:</span>
 
 $$
 \textcolor{red}{\rho_{i} = 1 - \left( 1 - \frac{\left| I \right|}{\left| N \right|} \cdot \gamma \right)^{t_{i}}}
 $$
 
-<span style="color:red">depends on the probability to get infected per single contact ($\gamma$) and the number of neighbors ($t_{i}$).</span>
+<span style="color:red">depends on the number of infected ($\left| I \right|$), the size of the network ($\left| N \right|$), the probability to get infected per single contact ($\gamma$) and the number of neighbors ($t_{i}$).</span>
 
 ## Utility
 
