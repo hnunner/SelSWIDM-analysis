@@ -124,7 +124,7 @@ D_{i}^{local} =
 $$
 
 <div class="todo">
-**To-Do:** Double check concept of global information with other approaches, such as 
+**To-Do:** Compare concept of global information with other approaches, such as 
 
 * [Epidemic spreading under game-based self-quarantine behaviors: The different effects of local and global information](https://pubs.aip.org/aip/cha/article-abstract/34/1/013112/2932961/Epidemic-spreading-under-game-based-self?redirectedFrom=PDF)
 * [Elicit](https://elicit.com/notebook/461ced77-77b0-42ad-9b69-24ed9b618d07)
@@ -132,10 +132,10 @@ $$
 
 </div>
 
-<span style="color:red">Global information is the perceived risk of disease prevalence. That is, susceptible agents transform actual prevalence of the disease ($\frac{\left| I \right|}{\left| N \right|}$) into a subjectively perceived risk of disease prevlance, depending on their disease state and if susceptible the infectivity of the disease ($\gamma$), the number of neighbors, and the severity of the disease:</span>
+<span style="color:red">Global information is the perceived risk of infection through disease prevalence disease prevalence. That is, susceptible agents transform actual risk of infection through disease prevalence ($\rho$) and actual severity of the disease ($\sigma$) into a subjective version of the same, depending on their disease state:</span>
 
 $$
-\textcolor{red}{P_{I_{i}} =
+\textcolor{red}{D_{i}^{global} =
 \begin{cases}
 \rho_{i}^{2-r} \cdot \sigma^{r} \\
 0 & \text{if } i \text{ is infected,} \\
