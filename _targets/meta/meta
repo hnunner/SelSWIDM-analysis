@@ -1,0 +1,24 @@
+name|type|data|command|depend|seed|path|time|size|bytes|format|repository|iteration|parent|children|seconds|warnings|error
+MERGE_ROOT_DIR|object|04a328fc3ee21433|||||||||||||||
+merge_rs_data|function|ea716eb9c9488c56|||||||||||||||
+merge_ss_data|function|c540dfa8d8cbd17c|||||||||||||||
+read_and_merge_csvs|function|5a87e2d91871c479|||||||||||||||
+read_rs_data|function|e1db6b280224bc02|||||||||||||||
+read_rs_data_complete|function|b095579aa6e19f24|||||||||||||||
+read_rs_data_filtered|function|0028193d7f884855|||||||||||||||
+read_ss_data|function|96493e0e91d0f027|||||||||||||||
+read_ss_data_complete|function|a67d312c7a3ee154|||||||||||||||
+read_ss_data_filtered|function|56d74d662ee10c97|||||||||||||||
+rs_data|stem|ba218f9e1669daa4|0bfc1f3e41fc0726|50182e76af066e3e|1910970233||t19985.409065733s|51b5a652e0ba54c9|139090470|rds|local|vector|||120.505||
+rs_data_complete|stem|ba218f9e1669daa4|98b72ad5c7d6bff6|652aeb5365698ca8|-2122708119||t19985.4919990079s|51b5a652e0ba54c9|139090470|rds|local|vector|||121.557||
+RS_DATA_COMPLETE_PATH|object|694c473f6a430309|||||||||||||||
+rs_data_filtered|stem|ce25478bbcb24e7a|535f05285752b986|352f10ee260d07dc|-710599160||t19985.4935491306s|22777d1a38550c71|114561760|rds|local|vector|||115.807||
+RS_DATA_FILTERED_PATH|object|911604dbced6a43e|||||||||||||||
+rs_data_path|stem||dccdd8e23219ca60|2c530c1562a7fbd1|-308239746|/Users/hendrik/git/uzl/SelSWIDM-analysis/data/round_summary.csv|t19985.3775583321s||0|file|local|vector|||||_paths_ missing files UsershendrikgituzlSelSWIDManalysisdataround_summary.csv
+RS_DATA_PATH|object|3a0c60a7cb0cca19|||||||||||||||
+ss_data|stem|9d50cf3ecd6faa33|a013ff6223bae16a|afe9bc7e06dc49e2|-1490788629||t19985.4075048937s|7d3eb4ba18514135|14694280|rds|local|vector|||5.215||
+ss_data_complete|stem|8c1182d71aa13607|346acd30a491a3c8|f7fef35c08bbd248|-1775870505||t19985.4936213935s|e5a307de074bab7e|18491210|rds|local|vector|||4.733||
+SS_DATA_COMPLETE_PATH|object|3b411ce7ec9e709f|||||||||||||||
+ss_data_filtered|stem|9d50cf3ecd6faa33|cfb5043ab50f7bbc|7997b85e1e1c6047|-1955442112||t19985.4920677596s|7d3eb4ba18514135|14694280|rds|local|vector|||4.764||
+SS_DATA_FILTERED_PATH|object|7c9a0db57ac0890e|||||||||||||||
+SS_DATA_PATH|object|e9f8b56cc9b24dff|||||||||||||||
