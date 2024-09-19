@@ -1,6 +1,6 @@
 ---
 # Head
-title: "Selective Contact Reduction and Its Mitigating Effects on Disease Transmission Dynamics in Adaptive Social Networks"
+title: "Selective Contact Reduction Mitigate Disease Transmission Dynamics in Adaptive Social Networks"
 author:
   - Hendrik Nunner
   - TBD
@@ -29,7 +29,7 @@ filters:
   
 # custom parameters
 params:
-  eval_chunks: true  # set to false, if (lengthy) analyses ought to be omitted
+  eval_chunks: false  # set to false, if (lengthy) analyses ought to be omitted
 ---
 
 ```{r setup}
@@ -42,7 +42,9 @@ knitr::opts_chunk$set(echo = TRUE, eval = params$eval_chunks)
 # Introduction
 
 **Background:**
+
 *Risk avoidance and health behavior*
+
 * People reduce their contacts during an outbreak based on perceived local and global infection risks.
   * Perceived local infection risk is composed of
     * perceived probability to get infected and
@@ -54,6 +56,7 @@ knitr::opts_chunk$set(echo = TRUE, eval = params$eval_chunks)
 * It follows that agents who perceive higher risks of a disease show stronger protective behavior.
 
 *Small worlds and homophily*
+
 * Typical contact networks relevant for respiratory disease spread, show characteristics of small-world networks: high clustering, small average path length.
 * Clusters are known to mitigate disease spread.
 * People like to mix with others who are alike.
@@ -62,15 +65,16 @@ knitr::opts_chunk$set(echo = TRUE, eval = params$eval_chunks)
 * Additionally, during outbreaks, people may prefer to keep contacts to others that reduce contacts in a similar fashion (*selective contact reduction*).
 
 **Research question:**
-*What is the effect of selective contact reduction during an infectious disease outbreak on disease transmission dynamics?*
 
+*What is the effect of selective contact reduction regarding risk perception during an infectious disease outbreak on disease transmission dynamics in adaptive social networks?*
 
+**Conjectures**
 
-* **H1:** Selective contact reduction during outbreaks increases health behavior homophily.
+* **C1:** Selective contact reduction during outbreaks increases health behavior homophily.
 * Health behavior homophily reduces final outbreak size.
-* **H2:** Selective contact reduction during outbreaks decreases final outbreak size.
+* **C2:** Selective contact reduction during outbreaks decreases final outbreak size.
 * Network clustering reduces final outbreak size with a stronger effect in homophilous networks.
-* **H3:** The effect of selective contact reduction on final outbreak size is stronger in networks with higher degrees of clustering and health behavior homophily.
+* **C3:** The effect of selective contact reduction on final outbreak size is stronger in networks with higher degrees of clustering and health behavior homophily.
 
 
 # The model
@@ -115,7 +119,7 @@ Harm of an infectious disease is based on the disease state of an agent $i$. Inf
 $$
 D_{i} =
 \begin{cases}
-\textcolor{red}{d_{1} \cdot }D_{i}^{local}\textcolor{red}{ + d_{2} \cdot D_{i}^{global}} & \text{if } i \text{ is susceptible,} \\
+\textcolor{red}{d \cdot }D_{i}^{local}\textcolor{red}{ + (1-d) \cdot D_{i}^{global}} & \text{if } i \text{ is susceptible,} \\
 \sigma & \text{if } i \text{ is infected,} \\
 0 & \text{if } i \text{ is recovered.}
 \end{cases}
@@ -126,15 +130,6 @@ Perceived local risk of infection is defined as the product of perceived probabi
 $$
 D_{i}^{local} = \pi_{i}^{2-r_{i}} \cdot \sigma^{r_{i}}
 $$
-
-<div class="todo">
-**To-Do:** Compare concept of global information with other approaches, such as 
-
-* [Epidemic spreading under game-based self-quarantine behaviors: The different effects of local and global information](https://pubs.aip.org/aip/cha/article-abstract/34/1/013112/2932961/Epidemic-spreading-under-game-based-self?redirectedFrom=PDF)
-* [Elicit](https://elicit.com/notebook/461ced77-77b0-42ad-9b69-24ed9b618d07)
-* HCII presentation Sydney
-
-</div>
 
 <span style="color:red">Perceived global risk of infection is defined as the product of perceived threat of the disease by prevalence (depending on the actual prevalence $\frac{\left| I \right|}{\left| N \right|}$, infectivity $\gamma$, the number of neighbors $t_{i}$, and individual risk perception $r_{i}$) and perceived severity of the disease (depending on the actual severity of the disease $\sigma$ and individual risk perception $r_{i}$):</span>
 
@@ -232,11 +227,11 @@ Consequently, agents with risk perception values ($r$) below $1$ underestimate, 
 | Marginal cost per tie\*                                      | $c_{2} \in \mathbb{R}^{+}_{0}$           | $c_{2} = 0.05$                    |
 | Risk perception                                              | $0 \leq r \leq 2$                        | $r \sim \mathcal{N}(1.22, 0.46)$  |
 | Is selective during outbreak                                 | $s \in \{0, 1\}$                         | $s \sim \text{Bernoulli}(0.5)$    |
-| Proportion of agents to evaluate per time step               | $0 \leq \phi \leq 1$                     | $\phi = 0.2$                      |
+| Number of agents to evaluate per time step                   | $\phi \in \mathbb{R}^{+}_{0}$            | $\phi = 16$                       |
 | Proportion of $\phi$ as distance 1 ties                      | $0 \leq \psi \leq 1$                     | $\psi = 0.4$                      |
-| Proportion of $\phi$ as distance 2 ties                      | $0 \leq \xi \leq 1$                      | $\xi = 0.2$                      |
+| Proportion of $\phi$ as distance 2 ties                      | $0 \leq \xi \leq 1$                      | $\xi = 0.2$                       |
 | **II. Network, parameters**                                  |                                          |                                   |
-| Number of agents                                             | $N \in \mathbb{N}_{0}$                   | $N = 80$                          |
+| Number of agents                                             | $N \in \mathbb{N}_{0}$                   | $N \in {80, 160, 320}$            |
 | Likelihood of ties similar in risk perception.               | $0 \leq \omega \leq 1$                   | $\omega \sim U[0,1]$              |
 | **II.II. Network, outcomes**                                 |                                          |                                   |
 | Number of susceptible agents                                 | $|\mathbf{S}| \in \mathbb{N}_{0}$        |                                   |
@@ -245,10 +240,9 @@ Consequently, agents with risk perception values ($r$) below $1$ underestimate, 
 | Clustering                                                   | $0 \leq \mathcal{C}_{G} \leq 1$          |                                   |
 | Homophily                                                    | $-1 \leq \mathcal{H}_{G} \leq 1$         |                                   |
 | **III. Infectious disease, model parameters**                |                                          |                                   |
-| Weight of perceived infection risk                           | $d_{1} \in \mathbb{R}^{+}_{0}$           | $d_{1} \sim U[0,1]$               |
-| Disease severity                                             | $\sigma \geq 1$                          | $\sigma = 1.0$                    |
-| Infectivity\*\*                                              | $0 \leq \gamma \leq 1$                   | $\gamma \sim U[0.05,0.40]$        |
-| Weight of perceived infection risk                           | $d_{2} \in \mathbb{R}^{+}_{0}$           | $d_{2} \sim U[0,1]$               |
+| Considering local over global perceived infection risk       | $d \in \mathbb{R}^{+}_{0}$               | $d \sim U[0,1]$                   |
+| Disease severity                                             | $\sigma \geq 1$                          | $\sigma \sim U[1.0,3.0]$          |
+| Infectivity\*\*                                              | $0 \leq \gamma \leq 1$                   | $\gamma \sim U[0.1,0.4]$          |
 | Recovery time in time steps                                  | $\tau > 0$                               | $\tau = 5$                        |
 \*The combination of $b_{1} = 1.0$, $c_{1} = 0.2$, and $c_{2} = 0.05$ sets the preferred number of ties to 8. 
 \*\*Infectivity is operationalized as transmission probability per contact and time step.
@@ -261,30 +255,41 @@ Consequently, agents with risk perception values ($r$) below $1$ underestimate, 
 #| warning: true
 #| message: false
 
-read_ss_data <- function() {
-  return(read.csv2("./data/simulation-summary.csv") %>% 
-           filter(
-             net.pathlength.pre.epidemic.av < 10 #,
-             # nb.gamma <= 0.25
-           ) %>% 
+read_ss_data <- function(remove_unconnected_networks = TRUE) {
+  
+  ss <- read.csv2("./data/simulation-summary.csv") %>% 
+    mutate(
+      nb.selective   = factor(if_else(nb.selective == "true", "selective", "random")), 
+      nb.isselective = if_else(nb.selective == "selective", 1, 0)
+    )
+  if (remove_unconnected_networks) {
+    ss <- ss %>% 
+      filter(
+        net.pathlength.pre.epidemic.av < 100
+      )
+  } 
+  return(ss)
+}
+
+read_rs_data <- function() {
+  include_sim_cnt <- unique(read_ss_data()$sim.cnt)
+  return(read.csv2("./data/round-summary.csv") %>% 
+           filter(sim.cnt %in% include_sim_cnt) %>% 
            mutate(
-             nb.N           = 240,
              nb.selective   = factor(if_else(nb.selective == "true", "selective", "random")), 
              nb.isselective = if_else(nb.selective == "selective", 1, 0)
            )
   )
 }
 
-read_rs_data <- function() {
-  exclude_sim_cnt <- unique(read_ss_data()$sim.cnt)
-  return(read.csv2("./data/round-summary.csv") %>% 
-           filter(sim.cnt %in% exclude_sim_cnt) %>% 
-           mutate(
-             nb.N           = 240,
-             nb.selective   = factor(if_else(nb.selective == "true", "selective", "random")), 
-             nb.isselective = if_else(nb.selective == "selective", 1, 0)
-           )
-  )
+pseudoR2 <- function(m0, m1) {
+  deviance_m0 <- deviance(m0)
+  deviance_m1 <- deviance(m1)
+  if (!is.na(deviance_m1) && !is.na(deviance_m0)) {
+    return(1 - (deviance_m1 / deviance_m0))
+  } else {
+    stop("Deviance or residuals contain NA values")
+  }
 }
 ```
 
@@ -296,29 +301,43 @@ read_rs_data <- function() {
 
 library(dplyr)
 
-read_merge_data <- function(dir) {
+read_merge_data <- function(filename, dir = "./data/split/") {
   merged <- NULL
-  files <- list.files(dir)
-  for (file in files) {
-    filepath <- paste(dir, file, sep = "")
-    if (is.null(merged)) {
-      merged <- read.csv(filepath, sep = ";")
+  dirs <- list.dirs(dir, recursive = FALSE)
+  for (d in dirs) {
+    csvFilepath <- paste(d, "/data/nunnerbuskens/", filename, sep = "")
+    csvContent <- read.csv(csvFilepath, sep = ";")
+    
+    # add nb.N from config.properties
+    cfgFilepath <- paste(d, "/config.properties", sep = "")
+    configFile <- readLines(cfgFilepath)
+    nbNLine <- grep("nb.N=", configFile, value = TRUE)
+    if (length(nbNLine) > 0) {
+      nbN <- as.numeric(strsplit(nbNLine, "=")[[1]][2])
+      csvContent$nb.N <- nbN
+      cat("nb.N <-", nbN, "\n")
     } else {
-      merged <- rbind(merged, read.csv(filepath, sep = ";"))
+      cat("nbN not found in config file.")
+    }
+    
+    if (is.null(merged)) {
+      merged <- csvContent
+    } else {
+      merged <- rbind(merged, csvContent)
     }
   }
   return(merged)
 }
 
 merge_ss_data <- function() {
-  merged <- read_merge_data("./data/split/ss/")
+  merged <- read_merge_data("simulation-summary.csv")
   merged$sim.cnt <- 1:nrow(merged)
   merged$sim.uid <- paste("1#", merged$sim.cnt, "#1", sep = "")
   write.csv2(merged, "./data/simulation-summary-merged.csv")
 }
 
 merge_rs_data <- function() {
-  merged <- read_merge_data("./data/split/rs/")
+  merged <- read_merge_data("round-summary.csv")
   merged <- merged %>% 
     mutate(sim.cnt = cumsum(sim.round == 1)) %>% 
     mutate(sim.uid = paste("1#", merged$sim.cnt, "#1", sep = "")
@@ -330,92 +349,10 @@ merge_ss_data()
 merge_rs_data()
 ```
 
-## Descriptive statistics
-```{r descriptive-stats}
-#| echo: false
-#| warning: true
-#| message: false
-
-library(dplyr)
-library(summarytools)
-
-ss.imported <- read_ss_data() %>%
-  mutate(
-    `Contact reduction` = factor(if_else(nb.selective == "true", "selective", "random")),
-    `Average risk perception (r)` = nb.r.sigma.av,
-    `Weight for perceived risk of infection (d_1)` = nb.d1,
-    `Weight for perceived prevalence (d_2)` = nb.d2,
-    `Preferred proportion of closed triads (/alpha)` = nb.alpha,
-    `Clustering coefficient at outbreak` = net.clustering.pre.epidemic.av,
-    `Likelihood of ties similar in risk perception` = nb.omega,
-    `Health behavior homophily at outbreak` = net.assortativity.risk.perception.pre.epidemic,
-    `Final outbreak size` = net.dynamic.pct.rec,
-    `Outbreak duration` = net.dynamic.epidemic.duration,
-    `Epidemic peak - Time` = net.dynamic.epidemic.peak,
-    `Epidemic peak - Height` = net.dynamic.epidemic.peak.size
-  ) %>%
-  select(
-    `Contact reduction`,
-    `Average risk perception (r)`,
-    `Weight for perceived risk of infection (d_1)`,
-    `Weight for perceived prevalence (d_2)`,
-    `Preferred proportion of closed triads (/alpha)`,
-    `Clustering coefficient at outbreak`,
-    `Likelihood of ties similar in risk perception`,
-    `Health behavior homophily at outbreak`,
-    `Final outbreak size`,
-    `Outbreak duration`,
-    `Epidemic peak - Time`,
-    `Epidemic peak - Height`
-  )
-
-print(dfSummary(ss.imported), method = "render", table.classes = "table-condensed")
-```
-
-## Effects network model parameters on network properties (move to Appendix)
-### Effect of $\gamma$ on network clustering
-```{r gamma-clustering}
-#| echo: false
-#| warning: true
-#| message: false
-
-library(dplyr)
-library(ggplot2)
-
-ss <- read_ss_data()
-ggplot(ss, aes(x=nb.alpha, y=net.clustering.pre.epidemic.av)) + 
-  geom_point(alpha = 0.05) +
-  geom_smooth(method=lm)
-  labs(
-    x="gamma",
-    y="Clustering coefficient at outbreak"
-  ) + 
-  theme_minimal()
-```
-
-### Effect of $\omega$ on homophily
-```{r omega-homophily}
-#| echo: false
-#| warning: true
-#| message: false
-
-library(dplyr)
-library(ggplot2)
-
-ss <- read_ss_data() 
-ggplot(ss, aes(x=nb.omega, y=net.assortativity.risk.perception.pre.epidemic)) + 
-  geom_point(alpha = 0.05) +
-  geom_smooth(method=lm)
-  labs(
-    x="omega",
-    y="Homophily at outbreak"
-  ) + 
-  theme_minimal()
-```
 
 ## Change of homophily during outbreaks with selective contact reduction
 
-@fig-change-homophily shows the change in homophily over time. Note that the simulations start with empty networks, so that in time steps 1 to 4 the agents form the initial network structure. In round 5 a randomly selected agent is infected, marking the beginning of an outbreak.
+@fig-change-homophily shows the change in homophily over time. Note that the simulations start with empty networks, so that in time steps 1 to 9 the agents form the initial network structure. In time step 10 a randomly selected agent is infected, marking the beginning of an outbreak.
 
 ```{r change-homophily}
 #| echo: false
@@ -460,9 +397,58 @@ ggplot(summary_data, aes(x = sim.round, y = mdn, color = nb.selective, fill = nb
   xlim(1, 40)
 ```
 
+```{r diff-homophily}
+#| eval: true
+#| echo: false
+#| warning: true
+#| message: false
+
+# Load necessary libraries
+library(tidyverse)
+
+# compare assortativity during epidemics
+rs <- read_rs_data() %>% 
+  filter(sim.stage == "active-epidemic") %>% 
+  group_by(sim.cnt) %>% 
+  filter(sim.round == max(sim.round)) %>% 
+  ungroup() 
+
+# # check normality
+# library(moments)
+# # selective
+ass_epi_sel <- rs %>%
+  filter(nb.isselective == 1) %>%
+  pull(net.assortativity.risk.perception)
+# skewness(ass_epi_sel)
+# kurtosis(ass_epi_sel)
+# hist(ass_epi_sel, breaks = 50, main = "Histogram of ass_epi_sel", xlab = "Values", col = "lightblue")
+# # random
+ass_epi_ran <- rs %>%
+  filter(nb.isselective == 0) %>%
+  pull(net.assortativity.risk.perception)
+# skewness(ass_epi_ran)
+# kurtosis(ass_epi_ran)
+# hist(ass_epi_ran, breaks = 50, main = "Histogram of ass_epi_sel", xlab = "Values", col = "lightblue")
+
+# --> both not normally distributed --> Mann-Whitney U test
+wilcox_ass <- wilcox.test(net.assortativity.risk.perception ~ nb.isselective, data = rs)
+# effect size
+wilcox_ass_z <- 8.00 # set to 8 (corresponding to p.value < 0.0001) because p.value = 0 and qnorm(wilcox_ass$p.value / 2) will return -Inf
+n_total <- length(ass_epi_sel) + length(ass_epi_ran)
+wilcox_ass_r <- wilcox_ass_z / sqrt(n_total)
+# median
+mdn_ass_epi_sel <- median(ass_epi_sel)
+mdn_ass_epi_ran <- median(ass_epi_ran)
+# IRQ
+iqr_ass_epi_sel <- IQR(ass_epi_sel)
+iqr_ass_epi_ran <- IQR(ass_epi_ran)
+```
+A Mann-Whitney U Test confirms a significant difference in risk perception homophily in the last time step of an outbreak between selective (*Mdn =* `r round(mdn_ass_epi_sel, 2)`) and random reduction of contacts (*Mdn =* `r round(mdn_ass_epi_ran, 2)`) at the .05 level, *U =* `r format(wilcox_ass$statistic, big.mark = ",")`, *z =* `r round(wilcox_ass_z, 2)` (assumed), *p < * .001. However, the effect size is very small, *r =* `r round(wilcox_ass_r, 2)`, indicating the difference has minor practical significance.
+
+Despite the very small effect size, @fig-change-homophily shows that selective contact reduction results in considerably lower variability (*IQR =* `r round(iqr_ass_epi_sel, 2)`) compared to random reduction of contacts (*IQR =*`r round(iqr_ass_epi_ran, 2)`). This emphasizes a higher level and higher consistency in risk perception homophily in outbreaks with selective contact reduction.
 
 ## Main effect of selective reduction of contacts on final outbreak size
-```{r main-effect}
+```{r main-effect-issel}
 #| echo: false
 #| warning: true
 #| message: false
@@ -485,845 +471,33 @@ ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) +
   ) + 
   theme_minimal()
 
+
+
+
+fs_epi_sel <- ss %>%
+  filter(nb.isselective == 1) %>%
+  pull(net.dynamic.pct.rec)
+
+fs_epi_ran <- ss %>%
+  filter(nb.isselective == 0) %>%
+  pull(net.dynamic.pct.rec)
+
+wilcox_fs <- wilcox.test(net.dynamic.pct.rec ~ nb.isselective, data = ss)
+# effect size
+wilcox_fs_z <- qnorm(wilcox_fs$p.value / 2)
+n_total <- length(fs_epi_sel) + length(fs_epi_ran)
+wilcox_fs_r <- wilcox_fs_z / sqrt(n_total)
+
+
+# median
+mdn_fs_epi_sel <- median(fs_epi_sel)
+mdn_fs_epi_ran <- median(fs_epi_ran)
+# IRQ
+iqr_fs_epi_sel <- IQR(fs_epi_sel)
+iqr_fs_epi_ran <- IQR(fs_epi_ran)
+
 ```
 
-## Effect of disease parameters on final outbreak size
-
-### Effect of infectivity (gamma) on final outbreak size
-```{r effect-gamma-finalsize}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of gamma on final outbreak size."
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-ss <- read_ss_data() %>% 
-  mutate(
-    nb.gamma.bin    = cut(nb.gamma, breaks = seq(0.05, 0.40, length.out = 8), include.lowest = TRUE,
-                          labels = c("0.05-0.10", "0.10-0.15", "0.15-0.20", "0.20-0.25", "0.25-0.30", "0.30-0.35", "0.35-0.40"))
-  )
-custom_labeller <- labeller(
-  nb.gamma.bin = c("0.05-0.10" = "gamma=0.05-0.10", 
-                   "0.10-0.15" = "gamma=0.10-0.15", 
-                   "0.15-0.20" = "gamma=0.15-0.20", 
-                   "0.20-0.25" = "gamma=0.20-0.25", 
-                   "0.25-0.30" = "gamma=0.25-0.30",
-                   "0.30-0.35" = "gamma=0.30-0.35",
-                   "0.35-0.40" = "gamma=0.35-0.40")
-)
-ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
-  geom_violin(alpha = 0.5) +
-  geom_boxplot(width = 0.2) +
-  facet_grid(~ nb.gamma.bin, labeller = custom_labeller) +
-  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
-                     method = "wilcox.test", 
-                     label.x = 1.175, label.y = 102) +
-  labs(
-    x="Contact reduction",
-    y="Final size of epidemic"
-  ) + 
-  theme_minimal()
-```
-
-```{r effect-gamma-finalsize-scatter}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of gamma on final outbreak size."
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-ss <- read_ss_data()
-
-ggplot(ss, aes(x=nb.gamma, y=net.dynamic.pct.rec, colour=nb.selective)) + 
-  geom_point(alpha=0.2) + 
-  geom_smooth(method="lm") +
-  labs(
-    x="Contact reduction",
-    y="Final size of epidemic"
-  ) + 
-  theme_minimal()
-```
-
-### Effect of disease severity ($\sigma$) on final outbreak size
-```{r effect-sigma-finalsize}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of sigma on final outbreak size."
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-ss <- read_ss_data() %>% 
-  mutate(
-    nb.sigma.bin    = cut(nb.sigma, breaks = seq(1, 5, length.out = 5), include.lowest = TRUE,
-                          labels = c("1", "2", "3", "4"))
-  )
-custom_labeller <- labeller(
-  nb.sigma.bin = c("1" = "sigma=1.x", 
-                   "2" = "sigma=2.x", 
-                   "3" = "sigma=3.x", 
-                   "4" = "sigma=4.x")
-)
-ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
-  geom_violin(alpha = 0.5) +
-  geom_boxplot(width = 0.2) +
-  facet_grid(~ nb.sigma.bin, labeller = custom_labeller) +
-  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
-                     method = "wilcox.test", 
-                     label.x = 1.175, label.y = 102) +
-  labs(
-    x="Contact reduction",
-    y="Final size of epidemic"
-  ) + 
-  theme_minimal()
-```
-### Combined effect of infectivity and disease severity on final outbreak size
-```{r effect-gamma-sigma-finalsize}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 9
-#| fig.height: 13
-#| fig-cap: "Effect of gamma and sigma on final outbreak size."
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-ss <- read_ss_data() %>% 
-  mutate(
-    nb.gamma.bin    = cut(nb.gamma, breaks = seq(0.05, 0.40, length.out = 8), include.lowest = TRUE,
-                          labels = c("0.05-0.10", "0.10-0.15", "0.15-0.20", "0.20-0.25", "0.25-0.30", "0.30-0.35", "0.35-0.40")),
-    nb.sigma.bin    = cut(nb.sigma, breaks = seq(1, 5, length.out = 5), include.lowest = TRUE,
-                          labels = c("1", "2", "3", "4"))
-  )
-custom_labeller <- labeller(
-  nb.gamma.bin = c("0.05-0.10" = "gamma=0.05-0.10", 
-                   "0.10-0.15" = "gamma=0.10-0.15", 
-                   "0.15-0.20" = "gamma=0.15-0.20", 
-                   "0.20-0.25" = "gamma=0.20-0.25", 
-                   "0.25-0.30" = "gamma=0.25-0.30",
-                   "0.30-0.35" = "gamma=0.30-0.35",
-                   "0.35-0.40" = "gamma=0.35-0.40"),
-  nb.sigma.bin = c("1" = "sigma=1.x", 
-                   "2" = "sigma=2.x", 
-                   "3" = "sigma=3.x", 
-                   "4" = "sigma=4.x")
-)
-
-ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
-  geom_violin(alpha = 0.5) +
-  geom_boxplot(width = 0.2) +
-  facet_grid(nb.sigma.bin ~ nb.gamma.bin, labeller = custom_labeller) +
-  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
-                     method = "wilcox.test", 
-                     label.x = 1.2, label.y = 102) +
-  labs(
-    x="Contact reduction",
-    y="Final size of epidemic"
-  ) + 
-  theme_minimal()
-```
-
-### Effect of balancing between local (d~1~) and global (d~2~) on outbreaks.
-```{r effect-d1-finalsize}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of d~1~ on final outbreak size."
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-ss <- read_ss_data() %>% 
-  mutate(
-    nb.d1.bin       = cut(nb.d1, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                          labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
-  )
-custom_labeller <- labeller(
-  nb.d1.bin = c("0.0-0.2" = "d1=0.0-0.2", 
-                "0.2-0.4" = "d1=0.2-0.4", 
-                "0.4-0.6" = "d1=0.4-0.6", 
-                "0.6-0.8" = "d1=0.6-0.8", 
-                "0.8-1.0" = "d1=0.8-1.0")
-)
-ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
-  geom_violin(alpha = 0.5) +
-  geom_boxplot(width = 0.2) +
-  facet_grid(~ nb.d1.bin, labeller = custom_labeller) +
-  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
-                     method = "wilcox.test", 
-                     label.x = 1.175, label.y = 102) +
-  labs(
-    x="Contact reduction",
-    y="Final size of epidemic"
-  ) + 
-  theme_minimal()
-```
-
-```{r effect-d1}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of d~1~ on outbreaks."
-
-# Load necessary libraries
-library(tidyverse)
-
-rs <- read_rs_data() %>% 
-  mutate(
-    nb.d1.bin       = cut(nb.d1, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                          labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
-  )
-
-# Identify the maximum round observed
-max_round <- max(rs$sim.round)
-
-# Create a complete grid for all rounds and fill missing values with zero
-rs <- rs %>%
-  group_by(sim.cnt, nb.selective, nb.d1.bin) %>%
-  complete(sim.round = 1:max_round, fill = list(net.pct.inf = 0))
-
-custom_labeller <- labeller(
-  nb.d1.bin = c("0.0-0.2" = "d1=0.0-0.2", 
-                "0.2-0.4" = "d1=0.2-0.4", 
-                "0.4-0.6" = "d1=0.4-0.6", 
-                "0.6-0.8" = "d1=0.6-0.8", 
-                "0.8-1.0" = "d1=0.8-1.0")
-)
-
-# Calculate the median and interquartile ranges
-summary_data <- rs %>%
-  group_by(sim.round, nb.selective, nb.d1.bin) %>%
-  summarize(
-    median_net_pct_inf = median(net.pct.inf),
-    Q1 = quantile(net.pct.inf, 0.25),
-    Q3 = quantile(net.pct.inf, 0.75)
-  )
-
-# Plot the data
-ggplot(summary_data, aes(x = sim.round, y = median_net_pct_inf, color = nb.selective, fill = nb.selective)) +
-  geom_line(size = 1) +
-  geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = 0.3, color = NA) +
-  facet_grid(~ nb.d1.bin, labeller = custom_labeller) +
-  labs(
-    x = "Simulation Round",
-    y = "net.pct.inf",
-    color = "Contact Reduction",
-    fill = "Contact Reduction"
-  ) +
-  theme_minimal() + 
-  xlim(1, 40)
-```
-
-```{r effect-d2-finalsize}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of d~2~ on final outbreak size."
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-ss <- read_ss_data() %>% 
-  mutate(
-    nb.d2.bin       = cut(nb.d2, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                          labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
-  )
-custom_labeller <- labeller(
-  nb.d2.bin = c("0.0-0.2" = "d2=0.0-0.2", 
-                "0.2-0.4" = "d2=0.2-0.4", 
-                "0.4-0.6" = "d2=0.4-0.6", 
-                "0.6-0.8" = "d2=0.6-0.8", 
-                "0.8-1.0" = "d2=0.8-1.0")
-)
-ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
-  geom_violin(alpha = 0.5) +
-  geom_boxplot(width = 0.2) +
-  facet_grid(~ nb.d2.bin, labeller = custom_labeller) +
-  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
-                     method = "wilcox.test", 
-                     label.x = 1.175, label.y = 102) +
-  labs(
-    x="Contact reduction",
-    y="Final size of epidemic"
-  ) + 
-  theme_minimal()
-```
-
-```{r effect-d2}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of d~2~ on outbreaks."
-
-# Load necessary libraries
-library(tidyverse)
-
-rs <- read_rs_data() %>% 
-  mutate(
-    nb.d2.bin       = cut(nb.d2, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                          labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
-  )
-
-# Identify the maximum round observed
-max_round <- max(rs$sim.round)
-
-# Create a complete grid for all rounds and fill missing values with zero
-rs <- rs %>%
-  group_by(sim.cnt, nb.selective, nb.d2.bin) %>%
-  complete(sim.round = 1:max_round, fill = list(net.pct.inf = 0))
-
-custom_labeller <- labeller(
-  nb.d2.bin = c("0.0-0.2" = "d2=0.0-0.2", 
-                "0.2-0.4" = "d2=0.2-0.4", 
-                "0.4-0.6" = "d2=0.4-0.6", 
-                "0.6-0.8" = "d2=0.6-0.8", 
-                "0.8-1.0" = "d2=0.8-1.0")
-)
-
-# Calculate the median and interquartile ranges
-summary_data <- rs %>%
-  group_by(sim.round, nb.selective, nb.d2.bin) %>%
-  summarize(
-    median_net_pct_inf = median(net.pct.inf),
-    Q1 = quantile(net.pct.inf, 0.25),
-    Q3 = quantile(net.pct.inf, 0.75)
-  )
-
-# Plot the data
-ggplot(summary_data, aes(x = sim.round, y = median_net_pct_inf, color = nb.selective, fill = nb.selective)) +
-  geom_line(size = 1) +
-  geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = 0.3, color = NA) +
-  facet_grid(~ nb.d2.bin, labeller = custom_labeller) +
-  labs(
-    x = "Simulation Round",
-    y = "net.pct.inf",
-    color = "Contact Reduction",
-    fill = "Contact Reduction"
-  ) +
-  theme_minimal() + 
-  xlim(1, 40)
-```
-
-
-```{r effect-d1-d2-finalsize}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 9
-#| fig.height: 13
-#| fig-cap: "Effect of d_1 and d_2 on final outbreak size."
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-ss <- read_ss_data() %>% 
-  mutate(
-    nb.d1.bin       = cut(nb.d1, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                          labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0")),
-    nb.d2.bin       = cut(nb.d2, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                          labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
-  )
-custom_labeller <- labeller(
-  nb.d1.bin = c("0.0-0.2" = "d1=0.0-0.2", 
-                "0.2-0.4" = "d1=0.2-0.4", 
-                "0.4-0.6" = "d1=0.4-0.6", 
-                "0.6-0.8" = "d1=0.6-0.8", 
-                "0.8-1.0" = "d1=0.8-1.0"),
-  nb.d2.bin = c("0.0-0.2" = "d2=0.0-0.2", 
-                "0.2-0.4" = "d2=0.2-0.4", 
-                "0.4-0.6" = "d2=0.4-0.6", 
-                "0.6-0.8" = "d2=0.6-0.8", 
-                "0.8-1.0" = "d2=0.8-1.0")
-)
-
-ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
-  geom_violin(alpha = 0.5) +
-  geom_boxplot(width = 0.2) +
-  facet_grid(nb.d2.bin ~ nb.d1.bin, labeller = custom_labeller) +
-  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
-                     method = "wilcox.test", 
-                     label.x = 1.2, label.y = 102) +
-  labs(
-    x="Contact reduction",
-    y="Final size of epidemic"
-  ) + 
-  theme_minimal()
-```
-
-```{r effect-d1-d2}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 9
-#| fig.height: 10
-#| fig-cap: "Effect of d_1 and d_2 on outbreaks."
-
-# Load necessary libraries
-library(tidyverse)
-
-rs <- read_rs_data() %>% 
-  mutate(
-    nb.d1.bin       = cut(nb.d1, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                          labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0")),
-    nb.d2.bin       = cut(nb.d2, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                          labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
-  )
-
-# Identify the maximum round observed
-max_round <- max(rs$sim.round)
-
-# Create a complete grid for all rounds and fill missing values with zero
-rs <- rs %>%
-  group_by(sim.cnt, nb.selective, nb.d1.bin, nb.d2.bin) %>%
-  complete(sim.round = 1:max_round, fill = list(net.pct.inf = 0))
-
-custom_labeller <- labeller(
-  nb.d1.bin = c("0.0-0.2" = "d1=0.0-0.2", 
-                "0.2-0.4" = "d1=0.2-0.4", 
-                "0.4-0.6" = "d1=0.4-0.6", 
-                "0.6-0.8" = "d1=0.6-0.8", 
-                "0.8-1.0" = "d1=0.8-1.0"),
-  nb.d2.bin = c("0.0-0.2" = "d2=0.0-0.2", 
-                "0.2-0.4" = "d2=0.2-0.4", 
-                "0.4-0.6" = "d2=0.4-0.6", 
-                "0.6-0.8" = "d2=0.6-0.8", 
-                "0.8-1.0" = "d2=0.8-1.0")
-)
-
-# Calculate the median and interquartile ranges
-summary_data <- rs %>%
-  group_by(sim.round, nb.selective, nb.d1.bin, nb.d2.bin) %>%
-  summarize(
-    median_net_pct_inf = median(net.pct.inf),
-    Q1 = quantile(net.pct.inf, 0.25),
-    Q3 = quantile(net.pct.inf, 0.75)
-  )
-
-# Plot the data
-ggplot(summary_data, aes(x = sim.round, y = median_net_pct_inf, color = nb.selective, fill = nb.selective)) +
-  geom_line(size = 1) +
-  geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = 0.3, color = NA) +
-  facet_grid(nb.d2.bin ~ nb.d1.bin, labeller = custom_labeller) +
-  labs(
-    x = "Simulation Round",
-    y = "net.pct.inf",
-    color = "Contact Reduction",
-    fill = "Contact Reduction"
-  ) +
-  theme_minimal() + 
-  xlim(1, 40)
-```
-
-
-## Effect of network paramaters on final outbreak size.
-
-### Effect of clustering on final outbreak size
-```{r effect-clustering-finalsize}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of clustering on final outbreak size."
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-ss <- read_ss_data() %>% 
-  mutate(
-    nb.alpha.bin    = cut(nb.alpha, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                          labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
-  )
-custom_labeller <- labeller(
-  nb.alpha.bin = c("0.0-0.2" = "alpha=0.0-0.2", 
-                   "0.2-0.4" = "alpha=0.2-0.4", 
-                   "0.4-0.6" = "alpha=0.4-0.6", 
-                   "0.6-0.8" = "alpha=0.6-0.8", 
-                   "0.8-1.0" = "alpha=0.8-1.0")
-)
-ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
-  geom_violin(alpha = 0.5) +
-  geom_boxplot(width = 0.2) +
-  facet_grid(~ nb.alpha.bin, labeller = custom_labeller) +
-  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
-                     method = "wilcox.test", 
-                     label.x = 1.175, label.y = 102) +
-  labs(
-    x="Contact reduction",
-    y="Final size of epidemic"
-  ) + 
-  theme_minimal()
-```
-
-```{r effect-clustering-finalsize-dot}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of clustering on final outbreak size."
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-# Assuming read_ss_data is a function that loads your dataset
-ss <- read_ss_data()
-
-# Group the data into batches of 450 alpha values
-ss_summary <- ss %>%
-  arrange(nb.alpha) %>%  # Ensure data is sorted by alpha
-  mutate(group = ceiling(row_number() / 450)) %>%  # Create a group every 450 rows
-  group_by(nb.selective, group) %>% 
-  summarize(
-    avg_alpha = mean(nb.alpha),  # Average alpha value in this group
-    avg_final_size = mean(net.dynamic.pct.rec),  # Average final size
-    lower_iqr = quantile(net.dynamic.pct.rec, 0.25),  # Lower bound of the IQR
-    upper_iqr = quantile(net.dynamic.pct.rec, 0.75)   # Upper bound of the IQR
-  ) %>% 
-  ungroup()
-
-# Plot the summarized data
-ggplot(ss_summary, aes(x=avg_alpha, y=avg_final_size, colour=nb.selective)) + 
-  geom_point(alpha=0.75) +  # Plot the average final size
-  geom_errorbar(aes(ymin=lower_iqr, ymax=upper_iqr), width=0.01, alpha=0.75) +  # Add IQR error bars
-  labs(
-    x="alpha",
-    y="Final size of epidemic"
-  ) + 
-  theme_minimal()
-```
-
-```{r effect-clustering}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of clustering on outbreaks."
-
-# Load necessary libraries
-library(tidyverse)
-
-rs <- read_rs_data() %>% 
-  mutate(
-    nb.alpha.bin       = cut(nb.alpha, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                             labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
-  )
-
-# Identify the maximum round observed
-max_round <- max(rs$sim.round)
-
-# Create a complete grid for all rounds and fill missing values with zero
-rs <- rs %>%
-  group_by(sim.cnt, nb.selective, nb.alpha.bin) %>%
-  complete(sim.round = 1:max_round, fill = list(net.pct.inf = 0))
-
-custom_labeller <- labeller(
-  nb.alpha.bin = c("0.0-0.2" = "alpha=0.0-0.2", 
-                "0.2-0.4" = "alpha=0.2-0.4", 
-                "0.4-0.6" = "alpha=0.4-0.6", 
-                "0.6-0.8" = "alpha=0.6-0.8", 
-                "0.8-1.0" = "alpha=0.8-1.0")
-)
-
-# Calculate the median and interquartile ranges
-summary_data <- rs %>%
-  group_by(sim.round, nb.selective, nb.alpha.bin) %>%
-  summarize(
-    median_net_pct_inf = median(net.pct.inf),
-    Q1 = quantile(net.pct.inf, 0.25),
-    Q3 = quantile(net.pct.inf, 0.75)
-  )
-
-# Plot the data
-ggplot(summary_data, aes(x = sim.round, y = median_net_pct_inf, color = nb.selective, fill = nb.selective)) +
-  geom_line(size = 1) +
-  geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = 0.3, color = NA) +
-  facet_grid(~ nb.alpha.bin, labeller = custom_labeller) +
-  labs(
-    x = "Simulation Round",
-    y = "net.pct.inf",
-    color = "Contact Reduction",
-    fill = "Contact Reduction"
-  ) +
-  theme_minimal() + 
-  xlim(1, 40)
-```
-
-### Effect of homophily on final outbreak size
-```{r effect-homophily-finalsize}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of homophily on final outbreak size."
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-ss <- read_ss_data() %>% 
-  mutate(
-    nb.omega.bin     = cut(nb.omega, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                           labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
-  )
-custom_labeller <- labeller(
-  nb.omega.bin = c("0.0-0.2" = "omega=0.0-0.2", 
-                   "0.2-0.4" = "omega=0.2-0.4", 
-                   "0.4-0.6" = "omega=0.4-0.6", 
-                   "0.6-0.8" = "omega=0.6-0.8", 
-                   "0.8-1.0" = "omega=0.8-1.0")
-)
-ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
-  geom_violin(alpha = 0.5) +
-  geom_boxplot(width = 0.2) +
-  facet_grid(~ nb.omega.bin, labeller = custom_labeller) +
-  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
-                     method = "wilcox.test", 
-                     label.x = 1.175, label.y = 102) +
-  labs(
-    x="Contact reduction",
-    y="Final size of epidemic"
-  ) + 
-  theme_minimal()
-```
-
-```{r effect-homophily-finalsize-dot}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of homophily on final outbreak size."
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-# Assuming read_ss_data is a function that loads your dataset
-ss <- read_ss_data()
-
-# Group the data into batches of 450 omega values
-ss_summary <- ss %>%
-  arrange(nb.omega) %>%  # Ensure data is sorted by alpha
-  mutate(group = ceiling(row_number() / 450)) %>%  # Create a group every 450 rows
-  group_by(nb.selective, group) %>% 
-  summarize(
-    avg_omega = mean(nb.omega),  # Average omega value in this group
-    avg_final_size = mean(net.dynamic.pct.rec),  # Average final size
-    lower_iqr = quantile(net.dynamic.pct.rec, 0.25),  # Lower bound of the IQR
-    upper_iqr = quantile(net.dynamic.pct.rec, 0.75)   # Upper bound of the IQR
-  ) %>% 
-  ungroup()
-
-# Plot the summarized data
-ggplot(ss_summary, aes(x=avg_omega, y=avg_final_size, colour=nb.selective)) + 
-  geom_point(alpha=0.75) +  # Plot the average final size
-  geom_errorbar(aes(ymin=lower_iqr, ymax=upper_iqr), width=0.01, alpha=0.75) +  # Add IQR error bars
-  labs(
-    x="omega",
-    y="Final size of epidemic"
-  ) + 
-  theme_minimal()
-```
-
-```{r effect-homophily}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 8
-#| fig.height: 5
-#| fig-cap: "Effect of homophily on outbreaks."
-
-# Load necessary libraries
-library(tidyverse)
-
-rs <- read_rs_data() %>% 
-  mutate(
-    nb.omega.bin       = cut(nb.omega, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                             labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
-  )
-
-# Identify the maximum round observed
-max_round <- max(rs$sim.round)
-
-# Create a complete grid for all rounds and fill missing values with zero
-rs <- rs %>%
-  group_by(sim.cnt, nb.selective, nb.omega.bin) %>%
-  complete(sim.round = 1:max_round, fill = list(net.pct.inf = 0))
-
-custom_labeller <- labeller(
-  nb.omega.bin = c("0.0-0.2" = "omega=0.0-0.2", 
-                "0.2-0.4" = "omega=0.2-0.4", 
-                "0.4-0.6" = "omega=0.4-0.6", 
-                "0.6-0.8" = "omega=0.6-0.8", 
-                "0.8-1.0" = "omega=0.8-1.0")
-)
-
-# Calculate the median and interquartile ranges
-summary_data <- rs %>%
-  group_by(sim.round, nb.selective, nb.omega.bin) %>%
-  summarize(
-    median_net_pct_inf = median(net.pct.inf),
-    Q1 = quantile(net.pct.inf, 0.25),
-    Q3 = quantile(net.pct.inf, 0.75)
-  )
-
-# Plot the data
-ggplot(summary_data, aes(x = sim.round, y = median_net_pct_inf, color = nb.selective, fill = nb.selective)) +
-  geom_line(size = 1) +
-  geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = 0.3, color = NA) +
-  facet_grid(~ nb.omega.bin, labeller = custom_labeller) +
-  labs(
-    x = "Simulation Round",
-    y = "net.pct.inf",
-    color = "Contact Reduction",
-    fill = "Contact Reduction"
-  ) +
-  theme_minimal() + 
-  xlim(1, 40)
-```
-
-### Combined effect of clustering and homophily on final outbreak size
-```{r effect-clustering-homophily-finalsize}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 9
-#| fig.height: 13
-#| fig-cap: "Effect of clustering and homophily on final outbreak size."
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-ss <- read_ss_data() %>% 
-  mutate(
-    nb.alpha.bin       = cut(nb.alpha, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                             labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0")),
-    nb.omega.bin       = cut(nb.omega, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                             labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
-  )
-custom_labeller <- labeller(
-  nb.alpha.bin = c("0.0-0.2" = "alpha=0.0-0.2", 
-                   "0.2-0.4" = "alpha=0.2-0.4", 
-                   "0.4-0.6" = "alpha=0.4-0.6", 
-                   "0.6-0.8" = "alpha=0.6-0.8", 
-                   "0.8-1.0" = "alpha=0.8-1.0"),
-  nb.omega.bin = c("0.0-0.2" = "omega=0.0-0.2", 
-                   "0.2-0.4" = "omega=0.2-0.4", 
-                   "0.4-0.6" = "omega=0.4-0.6", 
-                   "0.6-0.8" = "omega=0.6-0.8", 
-                   "0.8-1.0" = "omega=0.8-1.0")
-)
-
-ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
-  geom_violin(alpha = 0.5) +
-  geom_boxplot(width = 0.2) +
-  facet_grid(nb.omega.bin ~ nb.alpha.bin, labeller = custom_labeller) +
-  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
-                     method = "wilcox.test", 
-                     label.x = 1.2, label.y = 102) +
-  labs(
-    x="Contact reduction",
-    y="Final size of epidemic"
-  ) + 
-  theme_minimal()
-```
-
-```{r effect-clustering-homophily}
-#| echo: false
-#| warning: true
-#| message: false
-#| fig.width: 9
-#| fig.height: 10
-#| fig-cap: "Effect of clustering and homophily on outbreaks."
-
-# Load necessary libraries
-library(tidyverse)
-
-rs <- read_rs_data() %>% 
-  mutate(
-    nb.alpha.bin       = cut(nb.alpha, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                             labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0")),
-    nb.omega.bin       = cut(nb.omega, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
-                             labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
-  )
-
-# Identify the maximum round observed
-max_round <- max(rs$sim.round)
-
-# Create a complete grid for all rounds and fill missing values with zero
-rs <- rs %>%
-  group_by(sim.cnt, nb.selective, nb.alpha.bin, nb.omega.bin) %>%
-  complete(sim.round = 1:max_round, fill = list(net.pct.inf = 0))
-
-custom_labeller <- labeller(
-  nb.alpha.bin = c("0.0-0.2" = "alpha=0.0-0.2", 
-                   "0.2-0.4" = "alpha=0.2-0.4", 
-                   "0.4-0.6" = "alpha=0.4-0.6", 
-                   "0.6-0.8" = "alpha=0.6-0.8", 
-                   "0.8-1.0" = "alpha=0.8-1.0"),
-  nb.omega.bin = c("0.0-0.2" = "omega=0.0-0.2", 
-                   "0.2-0.4" = "omega=0.2-0.4", 
-                   "0.4-0.6" = "omega=0.4-0.6", 
-                   "0.6-0.8" = "omega=0.6-0.8", 
-                   "0.8-1.0" = "omega=0.8-1.0")
-)
-
-# Calculate the median and interquartile ranges
-summary_data <- rs %>%
-  group_by(sim.round, nb.selective, nb.alpha.bin, nb.omega.bin) %>%
-  summarize(
-    median_net_pct_inf = median(net.pct.inf),
-    Q1 = quantile(net.pct.inf, 0.25),
-    Q3 = quantile(net.pct.inf, 0.75)
-  )
-
-# Plot the data
-ggplot(summary_data, aes(x = sim.round, y = median_net_pct_inf, color = nb.selective, fill = nb.selective)) +
-  geom_line(size = 1) +
-  geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = 0.3, color = NA) +
-  facet_grid(nb.omega.bin ~ nb.alpha.bin, labeller = custom_labeller) +
-  labs(
-    x = "Simulation Round",
-    y = "net.pct.inf",
-    color = "Contact Reduction",
-    fill = "Contact Reduction"
-  ) +
-  theme_minimal() +
-  xlim(1, 40)
-```
 
 ## Regression Analysis
 ```{r regression-analyses}
@@ -1335,57 +509,106 @@ library(lme4)
 library(stargazer)
 library(dplyr)
 library(pscl)
+library(car)
 
 ss <- read_ss_data() %>% 
   mutate(
-    net.dynamic.pct.rec = net.dynamic.pct.rec/100
+    net.dynamic.pct.rec = net.dynamic.pct.rec/100,
+    nb.isselective_scaled = scale(nb.isselective)
   )
 
-model0 <- glm(
-  net.dynamic.pct.rec ~ 
+# model0 <- glmer(
+#   net.dynamic.pct.rec ~
+#     1 +
+#     (1 | nb.N),  # Random intercept for each network size
+#   family = binomial,
+#   data = ss,
+#   weights = nb.N  # Number of agents in the network
+# )
+# 
+# model1 <- glmer(
+#   net.dynamic.pct.rec ~
+#     nb.isselective_scaled +
+#     (1 | nb.N),  # Random intercept for each network size
+#   family = binomial,
+#   data = ss,
+#   weights = nb.N  # Number of agents in the network
+# )
+# 
+# overdisp_fun <- function(model) {
+#   rdf <- df.residual(model)
+#   rp <- residuals(model, type = "pearson")
+#   Pearson.chisq <- sum(rp^2)
+#   prat <- Pearson.chisq / rdf
+#   pval <- pchisq(Pearson.chisq, df = rdf, lower.tail = FALSE)
+#   c(chisq = Pearson.chisq, ratio = prat, rdf = rdf, p = pval)
+# }
+# 
+# overdisp_fun(model1)
+
+### problems with overdispersion --> switching to quasibinomial model
+### In binomial regression, you're predicting a binary outcome (like "success/failure" or "yes/no") or a proportion (e.g., how many people out of a group got infected). The binomial model assumes that the variability in the data is fully explained by the predictors and the model structure. However, sometimes the real-world data has more variation than expected—this extra variation is called overdispersion.
+### Quasibinomial regression allows for this extra variability by adding a dispersion parameter that adjusts the model to account for overdispersion. This makes the model more flexible and better suited for real-world data where variability is often higher than expected.
+
+
+model0_quasi <- glm(
+  net.dynamic.pct.rec ~
     1,
-  family = binomial,
-  data = ss,
-  weights = ss$nb.N   # the number of agents that could potentially get infected
+  family = quasibinomial,
+  data = ss
 )
-model1 <- glm(
-  net.dynamic.pct.rec ~ 
+model1_quasi <- glm(
+  net.dynamic.pct.rec ~
     nb.isselective,
-  family = binomial,
-  data = ss,
-  weights = ss$nb.N   # the number of agents that could potentially get infected
+  family = quasibinomial,
+  data = ss
 )
-model2 <- glm(
-  net.dynamic.pct.rec ~ 
+model2_quasi <- glm(
+  net.dynamic.pct.rec ~
+    nb.isselective +
+    nb.N,
+  family = quasibinomial,
+  data = ss
+)
+model3_quasi <- glm(
+  net.dynamic.pct.rec ~
     nb.isselective +
     nb.d1,
-  family = binomial,
-  data = ss,
-  weights = ss$nb.N   # the number of agents that could potentially get infected
+  family = quasibinomial,
+  data = ss
 )
-model3 <- glm(
-  net.dynamic.pct.rec ~ 
+model4_quasi <- glm(
+  net.dynamic.pct.rec ~
     nb.isselective +
     nb.alpha +
     nb.omega,
-  family = binomial,
-  data = ss,
-  weights = ss$nb.N   # the number of agents that could potentially get infected
+  family = quasibinomial,
+  data = ss
 )
-model4 <- glm(
-  net.dynamic.pct.rec ~ 
+model5_quasi <- glm(
+  net.dynamic.pct.rec ~
     nb.isselective +
     nb.gamma +
     nb.sigma,
-  family = binomial,
-  data = ss,
-  weights = ss$nb.N   # the number of agents that could potentially get infected
+  family = quasibinomial,
+  data = ss
 )
-
-
-model5 <- glm(
+model6_quasi <- glm(
+  net.dynamic.pct.rec ~
+    nb.isselective +
+    nb.N +
+    nb.d1 +
+    nb.alpha +
+    nb.omega +
+    nb.gamma +
+    nb.sigma,
+  family = quasibinomial,
+  data = ss
+)
+model7_quasi <- glm(
   net.dynamic.pct.rec ~ 
     nb.isselective +
+    nb.N +
     nb.d1 +
     nb.alpha +
     nb.omega +
@@ -1394,61 +617,166 @@ model5 <- glm(
     
     # interactions
     # FROM THEORY
-    nb.alpha*nb.omega +
+    # nb.alpha*nb.omega +  # clustering & homophily
+    # nb.gamma*nb.sigma +  # more infectious & more severe
+    # nb.N*nb.isselective +
     
-    # SENSITIVITY ANALYSIS
-    nb.d1*nb.alpha +
+    ## SENSITIVITY ANALYSIS -- removing all interactions that
+    #     1. are not significant at the 0.001 level
+    #     2. estimate < 0.01
+    #     3. R^2 increase < 0.01
+    # nb.N*nb.isselective +         # estimate < 0.01 - iteration 2
+    # nb.N*nb.d1 +                  # estimate < 0.01 - iteration 2
+    # nb.N*nb.alpha +             # p > 0.001 - iteration 1
+    # nb.N*nb.omega +               # estimate < 0.01 - iteration 2
+    # nb.N*nb.gamma +               # estimate < 0.01 - iteration 2
+    # nb.N*nb.sigma +               # estimate < 0.01 - iteration 2
+    
+    # nb.isselective*nb.d1 +      # p > 0.001 - iteration 1
+    # nb.isselective*nb.alpha +       # R^2 increase < 0.01 - iteration 3
+    # nb.isselective*nb.omega +       # R^2 increase < 0.01 - iteration 3
+    # nb.isselective*nb.gamma +   # p > 0.001 - iteration 1
+    # nb.isselective*nb.sigma +   # p > 0.001 - iteration 1
+    
+    nb.d1*nb.alpha +                  
+    # nb.d1*nb.omega +                # R^2 increase < 0.01 - iteration 3
     nb.d1*nb.gamma +
+    # nb.d1*nb.sigma +                # R^2 increase < 0.01 - iteration 3
     
+    nb.alpha*nb.omega +         # R^2 increase < 0.01 -- ADDED FROM THEORY
     nb.alpha*nb.gamma +
+    # nb.alpha*nb.sigma +               # R^2 increase < 0.01 - iteration 3
     
-    nb.omega*nb.gamma,
-  family = binomial,
-  data = ss,
-  weights = ss$nb.N   # the number of agents that could potentially get infected
+    nb.omega*nb.gamma +
+    # nb.omega*nb.sigma +               # R^2 increase < 0.01 - iteration 4
+    
+    nb.gamma*nb.sigma,          # R^2 increase < 0.01 -- ADDED FROM THEORY
+  family = quasibinomial,
+  data = ss
 )
 
-summary(model5)
-round(pR2(model5)["McFadden"], 3)
+summary(model6_quasi)
+round(pseudoR2(model0_quasi, model6_quasi), 3)
+summary(model7_quasi)
+round(pseudoR2(model0_quasi, model7_quasi), 3)
+
+
+
+summary(model0_quasi)
+round(pseudoR2(model0_quasi, model6_quasi), 3)
+summary(model1_quasi)
+round(pseudoR2(model1_quasi, model6_quasi), 3)
+summary(model2_quasi)
+round(pseudoR2(model2_quasi, model6_quasi), 3)
+summary(model3_quasi)
+round(pseudoR2(model3_quasi, model6_quasi), 3)
+summary(model4_quasi)
+round(pseudoR2(model4_quasi, model6_quasi), 3)
+summary(model5_quasi)
+round(pseudoR2(model5_quasi, model6_quasi), 3)
+summary(model6_quasi)
+round(pseudoR2(model6_quasi, model6_quasi), 3)
+summary(model7_quasi)
+round(pseudoR2(model7_quasi, model6_quasi), 3)
+
 
 # Create a table including R^2
-stargazer(model0, model1, model2, model3, model4, model5, type = "html", out = "regression_summary.html",
+stargazer(model0_quasi, 
+          model1_quasi, 
+          model2_quasi, 
+          model3_quasi, 
+          model4_quasi, 
+          model5_quasi, 
+          model6_quasi, 
+          model7_quasi, 
+          
+          type = "html", 
+          out = "regression_summary.html",
+          
           dep.var.labels = "Final outbreak size",
           covariate.labels = c("isselective",
-                               "d1",
+                               "N",
+                               "d",
                                "alpha",
                                "omega",
                                "gamma",
                                "sigma",
                                
-                               "isselective*nb.d1",
-                               "isselective*nb.alpha",
-                               "isselective*nb.omega",
-                               "isselective*nb.gamma",
-                               "isselective*nb.sigma",
+                               # interactions
+                               ## FROM THEORY
+                               "alpha*omega",
+                               "gamma*sigma",
+                               "N*isselective",
                                
-                               "d1*nb.alpha",
-                               "d1*nb.omega",
-                               "d1*nb.gamma",
-                               "d1*nb.sigma",
-                               
-                               "alpha*nb.omega",
-                               "alpha*nb.gamma",
-                               "alpha*nb.sigma",
-                               
-                               "omega*nb.gamma",
-                               "omega*nb.sigma",
-                               
-                               "gamma*nb.sigma"
+                               ## SENSITIVITY ANALYSIS
+                               "alpha*gamma"
                                ),
-          omit.stat = c("LL", "ser", "f"),
+          omit.stat = c("LL", "ser", "f", "AIC"),
           add.lines = list(c("R-squared", 
-                             round(pR2(model0)["McFadden"], 4), 
-                             round(pR2(model1)["McFadden"], 4),
-                             round(pR2(model2)["McFadden"], 4),
-                             round(pR2(model3)["McFadden"], 4),
-                             round(pR2(model4)["McFadden"], 4),
-                             round(pR2(model5)["McFadden"], 4))))
+                             round(pseudoR2(model0_quasi, model0_quasi), 4), 
+                             round(pseudoR2(model0_quasi, model1_quasi), 4), 
+                             round(pseudoR2(model0_quasi, model2_quasi), 4), 
+                             round(pseudoR2(model0_quasi, model3_quasi), 4), 
+                             round(pseudoR2(model0_quasi, model4_quasi), 4), 
+                             round(pseudoR2(model0_quasi, model5_quasi), 4), 
+                             round(pseudoR2(model0_quasi, model6_quasi), 4), 
+                             round(pseudoR2(model0_quasi, model7_quasi), 4)
+                             )
+                           )
+          )
+
+
+
+
+r2_model0 <- round(pseudoR2(model0_quasi, model0_quasi), 4)
+r2_model1 <- round(pseudoR2(model0_quasi, model1_quasi), 4)
+r2_model2 <- round(pseudoR2(model0_quasi, model2_quasi), 4)
+r2_model3 <- round(pseudoR2(model0_quasi, model3_quasi), 4)
+r2_model4 <- round(pseudoR2(model0_quasi, model4_quasi), 4)
+r2_model5 <- round(pseudoR2(model0_quasi, model5_quasi), 4)
+r2_model6 <- round(pseudoR2(model0_quasi, model6_quasi), 4)
+r2_model7 <- round(pseudoR2(model0_quasi, model7_quasi), 4)
+
+# Export models as an HTML table using stargazer, including the Pseudo R² values
+stargazer(model0_quasi, 
+          model1_quasi, 
+          model2_quasi, 
+          model3_quasi, 
+          model4_quasi, 
+          model5_quasi, 
+          model6_quasi, 
+          model7_quasi, 
+          
+          type = "html", 
+          out = "regression_summary.html",
+          
+          dep.var.labels = "Final outbreak size",
+          covariate.labels = c("isselective",
+                               "N",
+                               "d",
+                               "alpha",
+                               "omega",
+                               "gamma",
+                               "sigma",
+                               
+                               # interactions
+                               "alpha*omega",
+                               "gamma*sigma",
+                               "alpha*gamma"),
+          omit.stat = c("LL", "ser", "f"),
+          
+          add.lines = list(
+              c("Pseudo R-squared", 
+                r2_model0, 
+                r2_model1, 
+                r2_model2, 
+                r2_model3, 
+                r2_model4, 
+                r2_model5, 
+                r2_model6, 
+                r2_model7)
+          )
+)
 
 
 ```
@@ -1507,8 +835,475 @@ The complexity of the final model suggests that public health strategies should 
 
 
 
+
 <!-- references -->
 # References
 
 ::: {#refs}
 :::
+
+# Appendix A -- Additional results
+## Descriptive statistics
+```{r descriptive-stats}
+#| echo: false
+#| warning: true
+#| message: false
+
+library(dplyr)
+library(summarytools)
+
+ss.imported <- read_ss_data() %>%
+  mutate(
+    `Contact reduction` = factor(if_else(nb.selective == "true", "selective", "random")),
+    `Average risk perception (r)` = nb.r.sigma.av,
+    `Weight for perceived risk of infection (d_1)` = nb.d1,
+    `Weight for perceived prevalence (d_2)` = nb.d2,
+    `Preferred proportion of closed triads (/alpha)` = nb.alpha,
+    `Clustering coefficient at outbreak` = net.clustering.pre.epidemic.av,
+    `Likelihood of ties similar in risk perception` = nb.omega,
+    `Health behavior homophily at outbreak` = net.assortativity.risk.perception.pre.epidemic,
+    `Final outbreak size` = net.dynamic.pct.rec,
+    `Outbreak duration` = net.dynamic.epidemic.duration,
+    `Epidemic peak - Time` = net.dynamic.epidemic.peak,
+    `Epidemic peak - Height` = net.dynamic.epidemic.peak.size
+  ) %>%
+  select(
+    `Contact reduction`,
+    `Average risk perception (r)`,
+    `Weight for perceived risk of infection (d_1)`,
+    `Weight for perceived prevalence (d_2)`,
+    `Preferred proportion of closed triads (/alpha)`,
+    `Clustering coefficient at outbreak`,
+    `Likelihood of ties similar in risk perception`,
+    `Health behavior homophily at outbreak`,
+    `Final outbreak size`,
+    `Outbreak duration`,
+    `Epidemic peak - Time`,
+    `Epidemic peak - Height`
+  )
+
+print(dfSummary(ss.imported), method = "render", table.classes = "table-condensed")
+```
+
+## Effects network model parameters on network properties
+### Effect of $\alpha$ on network clustering
+```{r alpha-clustering}
+#| echo: false
+#| warning: true
+#| message: false
+
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+
+ss <- read_ss_data(remove_unconnected_networks = FALSE)
+plot1 <- ggplot(ss, aes(x=nb.alpha, y=net.clustering.pre.epidemic.av)) + 
+  geom_point(alpha = 0.05) +
+  # geom_smooth(method=lm) +
+  labs(
+    x="gamma",
+    y="Clustering coefficient at outbreak"
+  ) + 
+  theme_minimal()
+  
+ss <- read_ss_data()
+plot2 <- ggplot(ss, aes(x=nb.alpha, y=net.clustering.pre.epidemic.av)) + 
+  geom_point(alpha = 0.05) +
+  # geom_smooth(method=lm) +
+  labs(
+    x="gamma",
+    y="Clustering coefficient at outbreak"
+  ) + 
+  theme_minimal()
+  
+combined_plot <- plot1 + plot2
+combined_plot
+```
+
+### Alpha on path length
+```{r alpha-pathlength}
+#| echo: false
+#| warning: true
+#| message: false
+
+library(dplyr)
+library(ggplot2)
+
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+
+ss <- read_ss_data(remove_unconnected_networks = FALSE)
+plot1 <- ggplot(ss, aes(x=nb.alpha, y=net.pathlength.pre.epidemic.av)) + 
+  geom_point(alpha = 0.05) +
+  # geom_smooth(method=lm) +
+  labs(
+    x="gamma",
+    y="Average path length at outbreak"
+  ) + 
+  theme_minimal()
+  
+ss <- read_ss_data()
+plot2 <- ggplot(ss, aes(x=nb.alpha, y=net.pathlength.pre.epidemic.av)) + 
+  geom_point(alpha = 0.05) +
+  # geom_smooth(method=lm) +
+  labs(
+    x="gamma",
+    y="Average path length at outbreak"
+  ) + 
+  theme_minimal()
+  
+combined_plot <- plot1 + plot2
+combined_plot
+```
+
+### Effect of $\omega$ on homophily
+```{r omega-homophily}
+#| echo: false
+#| warning: true
+#| message: false
+
+library(dplyr)
+library(ggplot2)
+
+ss <- read_ss_data(remove_unconnected_networks = FALSE)
+plot1 <- ggplot(ss, aes(x=nb.omega, y=net.assortativity.risk.perception.pre.epidemic)) +  
+  geom_point(alpha = 0.05) +
+  # geom_smooth(method=lm) +
+  labs(
+    x="gamma",
+    y="Average path length at outbreak"
+  ) + 
+  theme_minimal()
+  
+ss <- read_ss_data()
+plot2 <- ggplot(ss, aes(x=nb.omega, y=net.assortativity.risk.perception.pre.epidemic)) + 
+  geom_point(alpha = 0.05) +
+  # geom_smooth(method=lm) +
+  labs(
+    x="gamma",
+    y="Average path length at outbreak"
+  ) + 
+  theme_minimal()
+  
+combined_plot <- plot1 + plot2
+combined_plot
+```
+
+## Effect of parameter variations on final outbreak size
+
+### Effect of selective reduction of contacts and network size on final outbreak size
+```{r main-effect-issel-and-N}
+#| echo: false
+#| warning: true
+#| message: false
+
+library(dplyr)
+library(ggplot2)
+library(ggpubr)
+
+ss <- read_ss_data()
+
+ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
+  geom_violin(alpha = 0.5) +
+  geom_boxplot(width = 0.2) +
+  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
+                     method = "wilcox.test", 
+                     label.x = 1.175, label.y = 102) +
+  labs(
+    x="Contact reduction",
+    y="Final size of epidemic"
+  ) + 
+  theme_minimal() +
+  facet_wrap(~nb.N)
+
+```
+
+### Effect of infectivity (gamma) on final outbreak size
+```{r effect-gamma-finalsize}
+#| echo: false
+#| warning: true
+#| message: false
+#| fig.width: 8
+#| fig.height: 5
+#| fig-cap: "Effect of gamma on final outbreak size."
+
+library(dplyr)
+library(ggplot2)
+library(ggpubr)
+
+ss <- read_ss_data() %>% 
+  mutate(
+    nb.gamma.bin    = cut(nb.gamma, breaks = seq(0.1, 0.40, length.out = 7), include.lowest = TRUE,
+                          labels = c("0.10-0.15", "0.15-0.20", "0.20-0.25", "0.25-0.30", "0.30-0.35", "0.35-0.40"))
+  )
+custom_labeller <- labeller(
+  nb.gamma.bin = c("0.10-0.15" = "gamma=0.10-0.15", 
+                   "0.15-0.20" = "gamma=0.15-0.20", 
+                   "0.20-0.25" = "gamma=0.20-0.25", 
+                   "0.25-0.30" = "gamma=0.25-0.30",
+                   "0.30-0.35" = "gamma=0.30-0.35",
+                   "0.35-0.40" = "gamma=0.35-0.40")
+)
+ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
+  geom_violin(alpha = 0.5) +
+  geom_boxplot(width = 0.2) +
+  facet_grid(~ nb.gamma.bin, labeller = custom_labeller) +
+  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
+                     method = "wilcox.test", 
+                     label.x = 1.175, label.y = 102) +
+  labs(
+    x="Contact reduction",
+    y="Final size of epidemic"
+  ) + 
+  theme_minimal()
+```
+
+### Effect of disease severity ($\sigma$) on final outbreak size
+```{r effect-sigma-finalsize}
+#| echo: false
+#| warning: true
+#| message: false
+#| fig.width: 8
+#| fig.height: 5
+#| fig-cap: "Effect of sigma on final outbreak size."
+
+library(dplyr)
+library(ggplot2)
+library(ggpubr)
+
+ss <- read_ss_data() %>% 
+  mutate(
+    nb.sigma.bin    = cut(nb.sigma, breaks = seq(1, 3, length.out = 5), include.lowest = TRUE,
+                          labels = c("1.0-1.5", "1.5-2.0", "2.0-2.5", "2.5-3.0"))
+  )
+custom_labeller <- labeller(
+  nb.sigma.bin = c("1.0-1.5" = "sigma=1.0-1.5", 
+                   "1.5-2.0" = "sigma=1.5-2.0", 
+                   "2.0-2.5" = "sigma=2.0-2.5", 
+                   "2.5-3.0" = "sigma=2.5-3.0")
+)
+ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
+  geom_violin(alpha = 0.5) +
+  geom_boxplot(width = 0.2) +
+  facet_grid(~ nb.sigma.bin, labeller = custom_labeller) +
+  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
+                     method = "wilcox.test", 
+                     label.x = 1.175, label.y = 102) +
+  labs(
+    x="Contact reduction",
+    y="Final size of epidemic"
+  ) + 
+  theme_minimal()
+```
+
+### Combined effect of infectivity and disease severity on final outbreak size
+```{r effect-gamma-sigma-finalsize}
+#| echo: false
+#| warning: true
+#| message: false
+#| fig.width: 9
+#| fig.height: 13
+#| fig-cap: "Effect of gamma and sigma on final outbreak size."
+
+library(dplyr)
+library(ggplot2)
+library(ggpubr)
+
+ss <- read_ss_data() %>% 
+  mutate(
+    nb.gamma.bin    = cut(nb.gamma, breaks = seq(0.1, 0.40, length.out = 7), include.lowest = TRUE,
+                          labels = c("0.10-0.15", "0.15-0.20", "0.20-0.25", "0.25-0.30", "0.30-0.35", "0.35-0.40")),
+    nb.sigma.bin    = cut(nb.sigma, breaks = seq(1, 3, length.out = 5), include.lowest = TRUE,
+                          labels = c("1.0-1.5", "1.5-2.0", "2.0-2.5", "2.5-3.0"))
+  )
+custom_labeller <- labeller(
+  nb.gamma.bin = c("0.10-0.15" = "gamma=0.10-0.15", 
+                   "0.15-0.20" = "gamma=0.15-0.20", 
+                   "0.20-0.25" = "gamma=0.20-0.25", 
+                   "0.25-0.30" = "gamma=0.25-0.30",
+                   "0.30-0.35" = "gamma=0.30-0.35",
+                   "0.35-0.40" = "gamma=0.35-0.40"),
+  nb.sigma.bin = c("1.0-1.5" = "sigma=1.0-1.5", 
+                   "1.5-2.0" = "sigma=1.5-2.0", 
+                   "2.0-2.5" = "sigma=2.0-2.5", 
+                   "2.5-3.0" = "sigma=2.5-3.0")
+)
+
+ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
+  geom_violin(alpha = 0.5) +
+  geom_boxplot(width = 0.2) +
+  facet_grid(nb.sigma.bin ~ nb.gamma.bin, labeller = custom_labeller) +
+  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
+                     method = "wilcox.test", 
+                     label.x = 1.2, label.y = 102) +
+  labs(
+    x="Contact reduction",
+    y="Final size of epidemic"
+  ) + 
+  theme_minimal()
+```
+
+### Effect of balancing between local (d) and global (1-d) on outbreaks.
+```{r effect-d1-finalsize}
+#| echo: false
+#| warning: true
+#| message: false
+#| fig.width: 8
+#| fig.height: 5
+#| fig-cap: "Effect of d on final outbreak size."
+
+library(dplyr)
+library(ggplot2)
+library(ggpubr)
+
+ss <- read_ss_data() %>% 
+  mutate(
+    nb.d1.bin       = cut(nb.d1, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
+                          labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
+  )
+custom_labeller <- labeller(
+  nb.d1.bin = c("0.0-0.2" = "d1=0.0-0.2", 
+                "0.2-0.4" = "d1=0.2-0.4", 
+                "0.4-0.6" = "d1=0.4-0.6", 
+                "0.6-0.8" = "d1=0.6-0.8", 
+                "0.8-1.0" = "d1=0.8-1.0")
+)
+ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
+  geom_violin(alpha = 0.5) +
+  geom_boxplot(width = 0.2) +
+  facet_grid(~ nb.d1.bin, labeller = custom_labeller) +
+  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
+                     method = "wilcox.test", 
+                     label.x = 1.175, label.y = 102) +
+  labs(
+    x="Contact reduction",
+    y="Final size of epidemic"
+  ) + 
+  theme_minimal()
+```
+
+### Effect of clustering on final outbreak size
+```{r effect-clustering-finalsize}
+#| echo: false
+#| warning: true
+#| message: false
+#| fig.width: 8
+#| fig.height: 5
+#| fig-cap: "Effect of clustering on final outbreak size."
+
+library(dplyr)
+library(ggplot2)
+library(ggpubr)
+
+ss <- read_ss_data() %>% 
+  mutate(
+    nb.alpha.bin    = cut(nb.alpha, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
+                          labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
+  )
+custom_labeller <- labeller(
+  nb.alpha.bin = c("0.0-0.2" = "alpha=0.0-0.2", 
+                   "0.2-0.4" = "alpha=0.2-0.4", 
+                   "0.4-0.6" = "alpha=0.4-0.6", 
+                   "0.6-0.8" = "alpha=0.6-0.8", 
+                   "0.8-1.0" = "alpha=0.8-1.0")
+)
+ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
+  geom_violin(alpha = 0.5) +
+  geom_boxplot(width = 0.2) +
+  facet_grid(~ nb.alpha.bin, labeller = custom_labeller) +
+  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
+                     method = "wilcox.test", 
+                     label.x = 1.175, label.y = 102) +
+  labs(
+    x="Contact reduction",
+    y="Final size of epidemic"
+  ) + 
+  theme_minimal()
+```
+
+### Effect of homophily on final outbreak size
+```{r effect-homophily-finalsize}
+#| echo: false
+#| warning: true
+#| message: false
+#| fig.width: 8
+#| fig.height: 5
+#| fig-cap: "Effect of homophily on final outbreak size."
+
+library(dplyr)
+library(ggplot2)
+library(ggpubr)
+
+ss <- read_ss_data() %>% 
+  mutate(
+    nb.omega.bin     = cut(nb.omega, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
+                           labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
+  )
+custom_labeller <- labeller(
+  nb.omega.bin = c("0.0-0.2" = "omega=0.0-0.2", 
+                   "0.2-0.4" = "omega=0.2-0.4", 
+                   "0.4-0.6" = "omega=0.4-0.6", 
+                   "0.6-0.8" = "omega=0.6-0.8", 
+                   "0.8-1.0" = "omega=0.8-1.0")
+)
+ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
+  geom_violin(alpha = 0.5) +
+  geom_boxplot(width = 0.2) +
+  facet_grid(~ nb.omega.bin, labeller = custom_labeller) +
+  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
+                     method = "wilcox.test", 
+                     label.x = 1.175, label.y = 102) +
+  labs(
+    x="Contact reduction",
+    y="Final size of epidemic"
+  ) + 
+  theme_minimal()
+```
+
+### Combined effect of clustering and homophily on final outbreak size
+```{r effect-clustering-homophily-finalsize}
+#| echo: false
+#| warning: true
+#| message: false
+#| fig.width: 9
+#| fig.height: 13
+#| fig-cap: "Effect of clustering and homophily on final outbreak size."
+
+library(dplyr)
+library(ggplot2)
+library(ggpubr)
+
+ss <- read_ss_data() %>% 
+  mutate(
+    nb.alpha.bin       = cut(nb.alpha, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
+                             labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0")),
+    nb.omega.bin       = cut(nb.omega, breaks = seq(0.0, 1.0, length.out = 6), include.lowest = TRUE,
+                             labels = c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"))
+  )
+custom_labeller <- labeller(
+  nb.alpha.bin = c("0.0-0.2" = "alpha=0.0-0.2", 
+                   "0.2-0.4" = "alpha=0.2-0.4", 
+                   "0.4-0.6" = "alpha=0.4-0.6", 
+                   "0.6-0.8" = "alpha=0.6-0.8", 
+                   "0.8-1.0" = "alpha=0.8-1.0"),
+  nb.omega.bin = c("0.0-0.2" = "omega=0.0-0.2", 
+                   "0.2-0.4" = "omega=0.2-0.4", 
+                   "0.4-0.6" = "omega=0.4-0.6", 
+                   "0.6-0.8" = "omega=0.6-0.8", 
+                   "0.8-1.0" = "omega=0.8-1.0")
+)
+
+ggplot(ss, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
+  geom_violin(alpha = 0.5) +
+  geom_boxplot(width = 0.2) +
+  facet_grid(nb.omega.bin ~ nb.alpha.bin, labeller = custom_labeller) +
+  stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
+                     method = "wilcox.test", 
+                     label.x = 1.2, label.y = 102) +
+  labs(
+    x="Contact reduction",
+    y="Final size of epidemic"
+  ) + 
+  theme_minimal()
+```
