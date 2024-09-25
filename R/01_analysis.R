@@ -1,0 +1,329 @@
+# LOCAL HELPER FUNCTIONS ----
+# Export a plot
+export_plot <- function(plot, name, plots_dir = "./plots/", width, height, res) {
+  # create directory if it doesn't exist
+  if (!dir.exists(plots_dir)) {
+    dir.create(plots_dir, recursive = TRUE)
+  }
+  # create and export image file from plot
+  png(filename = paste0(plots_dir, name, ".png"), width = width, height = height, res = res)
+  plot(plot)
+  dev.off()
+}
+
+# Export a plot for print
+export_plot_print <- function(plot, name, width, height, plots_dir = "./plots/print/") {
+  export_plot(plot, name, plots_dir, width, height, 300)
+}
+
+# Export a plot for presentation
+export_plot_presentation <- function(plot, name, width, height, plots_dir = "./plots/presentation/") {
+  export_plot(plot, name, plots_dir, round(width/2/10, 0)*10, round(height/2/10, 0)*10, 150)
+}
+
+# Export a plot for web
+export_plot_web <- function(plot, name, width, height, plots_dir = "./plots/web/") {
+  export_plot(plot, name, plots_dir, round(width/4/10, 0)*10, round(height/4/10, 0)*10, 72)
+}
+
+# Computes descriptive statistics
+get_descriptives <- function(data) {
+  return(list(
+    "min"    = min(data),
+    "max"    = max(data),
+    "mean"   = mean(data),
+    "sd"     = sd(data),
+    "median" = median(data),
+    "iqr"    = IQR(data)
+  ))
+}
+
+# Test whether data is normaly distributed
+norm_test <- function(data) {
+  
+  # Shapiro-Wilk normality test
+  #norm_test <- shapiro.test(data)                             # error: too many observations --> Kolmogorov-Smirnov normality tes
+  
+  # Kolmogorov-Smirnov normality test
+  #norm_test <- ks.test(data, "pnorm", mean(data), sd(data))     # warning: ties in the data --> Anderson-Darling normality test
+  
+  # Anderson-Darling normality test
+  norm_test <- ad.test(data)
+  
+  return(norm_test)
+}
+
+# Computes Cohen's d for t-test effect size
+cohen_d <- function(x, y) {
+  pooled_sd <- sqrt(((length(x) - 1) * var(x) + (length(y) - 1) * var(y)) / (length(x) + length(y) - 2))
+  d <- (mean(x) - mean(y)) / pooled_sd
+  return(d)
+}
+
+# Computation of pseudo-R^2 for quasibinomial regression models
+pseudoR2 <- function(m0, m1) {
+  deviance_m0 <- deviance(m0)
+  deviance_m1 <- deviance(m1)
+  if (!is.na(deviance_m1) && !is.na(deviance_m0)) {
+    return(1 - (deviance_m1 / deviance_m0))
+  } else {
+    stop("Deviance or residuals contain NA values")
+  }
+}
+
+# Computation of overdispersion
+overdisp_fun <- function(model) {
+  rdf <- df.residual(model)
+  rp <- residuals(model, type = "pearson")
+  Pearson.chisq <- sum(rp^2)
+  prat <- Pearson.chisq / rdf
+  pval <- pchisq(Pearson.chisq, df = rdf, lower.tail = FALSE)
+  c(chisq = Pearson.chisq, ratio = prat, rdf = rdf, p = pval)
+}
+
+
+# TARGETS ----
+## Visualizations ----
+
+# Visualization of change of homophily over time
+plot_change_homophily <- function(rs_data) {
+  
+  # create a complete grid for all rounds and fill missing values with last entry for homophily
+  rs_data <- rs_data %>%
+    group_by(sim.cnt, nb.selective) %>%
+    complete(sim.round = 1:max(rs_data$sim.round)) %>% 
+    fill(net.assortativity.risk.perception, .direction = "down")
+  
+  # calculate the median and interquartile ranges
+  summary_data <- rs_data %>%
+    group_by(sim.round, nb.selective) %>%
+    summarize(
+      mdn = median(net.assortativity.risk.perception),
+      Q1 = quantile(net.assortativity.risk.perception, 0.25),
+      Q3 = quantile(net.assortativity.risk.perception, 0.75)
+    )
+  
+  # plot the data
+  plot <- ggplot(summary_data, aes(x = sim.round, y = mdn, color = nb.selective, fill = nb.selective)) +
+    geom_line(linewidth = 1) +
+    geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = 0.3, color = NA) +
+    labs(
+      x = "Simulation Round",
+      y = "Homophily",
+      color = "Contact Reduction",
+      fill = "Contact Reduction"
+    ) +
+    theme_minimal() +
+    xlim(1, 40)
+
+  return(plot)
+}
+
+# Visualization of final outbreak size by reduction type (random vs. selective)
+plot_final_size_by_reduction <- function(ss_data) {
+  
+  # plot the data
+  plot <- ggplot(ss_data, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
+    geom_violin(alpha = 0.5) +
+    geom_boxplot(width = 0.075) +
+    labs(
+      x="Contact reduction",
+      y="Final size of epidemic"
+    ) + 
+    theme_minimal()
+  
+  return(plot)
+}
+
+
+# Export plots
+export_plots <- function(plot, name, width, height) {
+  export_plot_print(plot, name, width, height)
+  export_plot_presentation(plot, name, width, height)
+  export_plot_web(plot, name, width, height)
+}
+
+
+## Numerical analyses ----
+# Function to compare whether two groups are significantly different
+compare_groups <- function(group1, group2) {
+  
+  desc_group1 <- get_descriptives(group1)
+  desc_group2 <- get_descriptives(group2)
+  
+  is_normal <- ((norm_test(group1)$p.value > 0.05) && (norm_test(group2)$p.value > 0.05))
+  
+  if (!is_normal) {
+    test <- wilcox.test(group1, group2)
+    
+    Z <- ifelse(test$p.value == 0, 8, qnorm(test$p.value / 2))    # set to 8 (corresponding to p.value < 0.0001)
+    N <- length(group1) + length(group2)
+    
+    return(list(
+      "desc_group1"        = desc_group1,
+      "desc_group2"        = desc_group2,
+      "is_normal"          = is_normal,
+      "test"               = test,
+      "method"             = test$method,
+      "U"                  = test$statistic,
+      "Z"                  = Z,
+      "p-value"            = test$p.value,
+      "N"                  = N,
+      "effect size (r)"    = abs(Z) / sqrt(N)
+    ))
+  } else {
+    has_equal_variance <- (bartlett.test(list(group1, group2))$p.value > 0.05)
+    if (has_equal_variance) {
+      test <- t.test(group1, group2, var.equal = TRUE)
+    } else {
+      test <- t.test(group1, group2, var.equal = FALSE)
+    }
+    return(list(
+      "desc_group1"           = desc_group1,
+      "desc_group2"           = desc_group2,
+      "is_normal"             = is_normal,
+      "test"                  = test,
+      "method"                = test$method,
+      "t"                     = test$statistic,
+      "df"                    = test$parameter,
+      "p-value"               = test$p.value,
+      "effect size (cohen_d)" = cohen_d(group1, group2)
+    ))
+  }
+}
+
+regression_analyses <- function(ss_data) {
+  
+  # model0 <- glmer(
+  #   net.dynamic.pct.rec ~
+  #     1 +
+  #     (1 | nb.N),  # Random intercept for each network size
+  #   family = binomial,
+  #   data = ss_data,
+  #   weights = nb.N  # Number of agents in the network
+  # )
+  # 
+  # model1 <- glmer(
+  #   net.dynamic.pct.rec ~
+  #     nb.isselective_scaled +
+  #     (1 | nb.N),  # Random intercept for each network size
+  #   family = binomial,
+  #   data = ss_data,
+  #   weights = nb.N  # Number of agents in the network
+  # )
+  # 
+  # overdisp_fun(model1)
+  # 
+  # ### problems with overdispersion --> switching to quasibinomial model
+  # ### In binomial regression, you're predicting a binary outcome (like "success/failure" or "yes/no") or a proportion (e.g., how many people out of a group got infected). The binomial model assumes that the variability in the data is fully explained by the predictors and the model structure. However, sometimes the real-world data has more variation than expected—this extra variation is called overdispersion.
+  # ### Quasibinomial regression allows for this extra variability by adding a dispersion parameter that adjusts the model to account for overdispersion. This makes the model more flexible and better suited for real-world data where variability is often higher than expected.
+  
+  
+  model0_quasi <- glm(
+    net.dynamic.pct.rec ~
+      1,
+    family = quasibinomial,
+    data = 
+  )
+  model1_quasi <- glm(
+    net.dynamic.pct.rec ~
+      nb.isselective,
+    family = quasibinomial,
+    data = ss_data
+  )
+  model2_quasi <- glm(
+    net.dynamic.pct.rec ~
+      nb.isselective +
+      nb.N,
+    family = quasibinomial,
+    data = ss_data
+  )
+  model3_quasi <- glm(
+    net.dynamic.pct.rec ~
+      nb.isselective +
+      nb.d1,
+    family = quasibinomial,
+    data = ss_data
+  )
+  model4_quasi <- glm(
+    net.dynamic.pct.rec ~
+      nb.isselective +
+      nb.alpha +
+      nb.omega,
+    family = quasibinomial,
+    data = ss_data
+  )
+  model5_quasi <- glm(
+    net.dynamic.pct.rec ~
+      nb.isselective +
+      nb.gamma +
+      nb.sigma,
+    family = quasibinomial,
+    data = ss_data
+  )
+  model6_quasi <- glm(
+    net.dynamic.pct.rec ~
+      nb.isselective +
+      nb.N +
+      nb.d1 +
+      nb.alpha +
+      nb.omega +
+      nb.gamma +
+      nb.sigma,
+    family = quasibinomial,
+    data = ss_data
+  )
+  model7_quasi <- glm(
+    net.dynamic.pct.rec ~ 
+      nb.isselective +
+      nb.N +
+      nb.d1 +
+      nb.alpha +
+      nb.omega +
+      nb.gamma +
+      nb.sigma +
+      
+      # interactions
+      # FROM THEORY
+      # nb.alpha*nb.omega +  # clustering & homophily
+      # nb.gamma*nb.sigma +  # more infectious & more severe
+      # nb.N*nb.isselective +
+      
+      ## SENSITIVITY ANALYSIS -- removing all interactions that
+      #     1. are not significant at the 0.001 level
+      #     2. estimate < 0.01
+      #     3. R^2 increase < 0.01
+      # nb.N*nb.isselective +         # estimate < 0.01 - iteration 2
+      # nb.N*nb.d1 +                  # estimate < 0.01 - iteration 2
+      # nb.N*nb.alpha +             # p > 0.001 - iteration 1
+      # nb.N*nb.omega +               # estimate < 0.01 - iteration 2
+      # nb.N*nb.gamma +               # estimate < 0.01 - iteration 2
+      # nb.N*nb.sigma +               # estimate < 0.01 - iteration 2
+      
+      # nb.isselective*nb.d1 +      # p > 0.001 - iteration 1
+      # nb.isselective*nb.alpha +       # R^2 increase < 0.01 - iteration 3
+      # nb.isselective*nb.omega +       # R^2 increase < 0.01 - iteration 3
+      # nb.isselective*nb.gamma +   # p > 0.001 - iteration 1
+      # nb.isselective*nb.sigma +   # p > 0.001 - iteration 1
+      
+      nb.d1*nb.alpha +                  
+      # nb.d1*nb.omega +                # R^2 increase < 0.01 - iteration 3
+      nb.d1*nb.gamma +
+      # nb.d1*nb.sigma +                # R^2 increase < 0.01 - iteration 3
+      
+      nb.alpha*nb.omega +         # R^2 increase < 0.01 -- ADDED FROM THEORY
+      nb.alpha*nb.gamma +
+      # nb.alpha*nb.sigma +               # R^2 increase < 0.01 - iteration 3
+      
+      nb.omega*nb.gamma +
+      # nb.omega*nb.sigma +               # R^2 increase < 0.01 - iteration 4
+      
+      nb.gamma*nb.sigma,          # R^2 increase < 0.01 -- ADDED FROM THEORY
+    family = quasibinomial,
+    data = ss_data
+  )
+  
+  
+}
+
+

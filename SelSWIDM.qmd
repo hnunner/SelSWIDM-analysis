@@ -257,7 +257,7 @@ Consequently, agents with risk perception values ($r$) below $1$ underestimate, 
 
 read_ss_data <- function(remove_unconnected_networks = TRUE) {
   
-  ss <- read.csv2("./data/simulation-summary.csv") %>% 
+  ss <- read.csv2("./data/simulation-summary-filtered.csv") %>% 
     mutate(
       nb.selective   = factor(if_else(nb.selective == "true", "selective", "random")), 
       nb.isselective = if_else(nb.selective == "selective", 1, 0)
@@ -273,7 +273,7 @@ read_ss_data <- function(remove_unconnected_networks = TRUE) {
 
 read_rs_data <- function() {
   include_sim_cnt <- unique(read_ss_data()$sim.cnt)
-  return(read.csv2("./data/round-summary.csv") %>% 
+  return(read.csv2("./data/round-summary-filtered.csv") %>% 
            filter(sim.cnt %in% include_sim_cnt) %>% 
            mutate(
              nb.selective   = factor(if_else(nb.selective == "true", "selective", "random")), 

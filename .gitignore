@@ -51,7 +51,13 @@ rsconnect/
 # File system
 .DS_Store
 SelSWIDM_files/*
-data/*
+data/
+plots/
+reports/
+_targets/
+renv/library/
+renv/cache/
+renv/staging/
 
 # extensions
 _extensions/*
