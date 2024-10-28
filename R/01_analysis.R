@@ -1,4 +1,7 @@
 # LOCAL HELPER FUNCTIONS ----
+
+
+# LOCAL HELPER FUNCTIONS ----
 # Export a plot
 export_plot <- function(plot, name, plots_dir = "./plots/", width, height, res) {
   # create directory if it doesn't exist
@@ -153,6 +156,48 @@ plot_scatter <- function(df, x_data, y_data, x_name, y_name) {
     theme_minimal()
   return(plot_scatter)
 }
+
+# Creates marginal effects plots for interaction effects of regression models
+plot_marginal_effects <- function(model, pred, mod, mod_bins, labels) {
+
+  # data preparations  
+  predicted_data <- ggpredict(
+    model,
+    terms = c(
+      paste0(pred, " [all]"),   # use all values for predictor to ensure smooth plots
+      paste0(mod, " [", paste(mod_bins, collapse = ","), "]")   # use custom bin
+    )
+  )
+  
+  # color blind compatible colors
+  values <- unique(predicted_data$group)
+  color_palette <- setNames(viridis(length(values), direction = -1), values)
+  
+  # plot
+  p <- ggplot(predicted_data, aes(x = x, y = predicted, color = group)) +
+    geom_line(linewidth = 1) +
+    geom_ribbon(aes(ymin = conf.low, ymax = conf.high, fill = group), alpha = 0.1, color = NA) +
+    labs(
+      x = labels[["x"]],
+      y = labels[["y"]],
+      color = labels[["color"]],
+      fill = labels[["color"]]
+    ) +
+    theme_minimal() +
+    theme(
+      legend.position = "right",
+      plot.title = element_blank(),                 # Remove the plot title
+      text = element_text(size = 12),
+      axis.title = element_text(face = "bold"),
+      legend.title = element_text(face = "bold"),
+      legend.text = element_text(size = 10)
+    ) +
+    scale_color_manual(values = color_palette) +
+    scale_fill_manual(values = color_palette)
+  
+  return(p)
+}
+  
 
 
 # Export plots

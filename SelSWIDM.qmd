@@ -29,7 +29,7 @@ filters:
   
 # custom parameters
 params:
-  eval_chunks: false  # set to false, if (lengthy) analyses ought to be omitted
+  eval_chunks: true  # set to false, if (lengthy) analyses ought to be omitted
 ---
 
 ```{r setup}
@@ -257,7 +257,7 @@ Consequently, agents with risk perception values ($r$) below $1$ underestimate, 
 
 read_ss_data <- function(remove_unconnected_networks = TRUE) {
   
-  ss <- read.csv2("./data/simulation-summary-filtered.csv") %>% 
+  ss <- read.csv("./data/simulation-summary-filtered.csv") %>% 
     mutate(
       nb.selective   = factor(if_else(nb.selective == "true", "selective", "random")), 
       nb.isselective = if_else(nb.selective == "selective", 1, 0)
@@ -273,7 +273,7 @@ read_ss_data <- function(remove_unconnected_networks = TRUE) {
 
 read_rs_data <- function() {
   include_sim_cnt <- unique(read_ss_data()$sim.cnt)
-  return(read.csv2("./data/round-summary-filtered.csv") %>% 
+  return(read.csv("./data/round-summary-filtered.csv") %>% 
            filter(sim.cnt %in% include_sim_cnt) %>% 
            mutate(
              nb.selective   = factor(if_else(nb.selective == "true", "selective", "random")), 
@@ -398,7 +398,7 @@ ggplot(summary_data, aes(x = sim.round, y = mdn, color = nb.selective, fill = nb
 ```
 
 ```{r diff-homophily}
-#| eval: true
+#| eval: false
 #| echo: false
 #| warning: true
 #| message: false
