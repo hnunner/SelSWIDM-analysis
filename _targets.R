@@ -57,6 +57,29 @@ list(
     export_plot_final_size_by_reduction,
     plot_c2_final_size %>% export_plots("c2_final_size", 1500, 1000)
   ),
+  ## effect of gamma on clustering ----
+  tar_target(
+    plot_gamma_clustering_filtered,
+    ss_data_filtered %>% plot_scatter(x_data = ss_data_filtered$nb.alpha,
+                                      y_data = ss_data_filtered$net.clustering.pre.epidemic.av,
+                                      x_name = "Preferred Proportion of Closed Triads (α)", 
+                                      y_name = expression("Clustering Coefficient at "~t["outbreak"]-1))
+  ),
+  tar_target(
+    plot_gamma_clustering_complete,
+    ss_data_complete %>% plot_scatter(x_data = ss_data_complete$nb.alpha,
+                                      y_data = ss_data_complete$net.clustering.pre.epidemic.av,
+                                      x_name = "Preferred Proportion of Closed Triads (α)", 
+                                      y_name = expression("Clustering Coefficient at "~t["outbreak"]-1))
+  ),
+  tar_target(
+    export_plot_gamma_clustering_filtered,
+    plot_gamma_clustering_filtered %>% export_plots("z_app_b1_gamma_clustering_filtered", 1500, 1000)
+  ),
+  tar_target(
+    export_plot_gamma_clustering_complete,
+    plot_gamma_clustering_complete %>% export_plots("z_app_b2_gamma_clustering_complete", 1500, 1000)
+  ),
 
   
   # numerical ----
@@ -79,7 +102,9 @@ list(
         group_by(sim.cnt) %>% 
         filter(sim.round == max(sim.round)) %>%
         ungroup() %>%
-        pull(net.assortativity.risk.perception)
+        pull(net.assortativity.risk.perception),
+      # comparing two correlations
+      is_correlation = TRUE
     )
   ),
   ## C2 difference of final outbreak size between selective and random contact reduction ----
@@ -96,17 +121,17 @@ list(
         pull(net.dynamic.pct.rec)
     )
   ),
-  # ## C3 effect of clustering and health behavior homophily on final outbreak size ----
-  # tar_target(
-  #   test_c3,
-  #   regression_analyses(
-  #     ss_data_filtered %>% 
-  #       mutate(
-  #         net.dynamic.pct.rec = net.dynamic.pct.rec/100,
-  #         nb.isselective_scaled = scale(nb.isselective)
-  #       )
-  #   )
-  # ),
+  ## C3 effect of clustering and health behavior homophily on final outbreak size ----
+  tar_target(
+    test_c3,
+    regression_analyses(
+      ss_data_filtered %>%
+        mutate(
+          net.dynamic.pct.rec = net.dynamic.pct.rec/100,
+          nb.isselective_scaled = scale(nb.isselective)
+        )
+    )
+  ),
 
     
   # render the report ----

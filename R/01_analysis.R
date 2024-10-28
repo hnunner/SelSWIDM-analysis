@@ -42,10 +42,10 @@ get_descriptives <- function(data) {
 norm_test <- function(data) {
   
   # Shapiro-Wilk normality test
-  #norm_test <- shapiro.test(data)                             # error: too many observations --> Kolmogorov-Smirnov normality tes
+  #norm_test <- shapiro.test(data)                                # error: too many observations --> Kolmogorov-Smirnov normality tes
   
   # Kolmogorov-Smirnov normality test
-  #norm_test <- ks.test(data, "pnorm", mean(data), sd(data))     # warning: ties in the data --> Anderson-Darling normality test
+  #norm_test <- ks.test(data, "pnorm", mean(data), sd(data))      # warning: ties in the data --> Anderson-Darling normality test
   
   # Anderson-Darling normality test
   norm_test <- ad.test(data)
@@ -59,6 +59,12 @@ cohen_d <- function(x, y) {
   d <- (mean(x) - mean(y)) / pooled_sd
   return(d)
 }
+
+# Performs Fisher's r-to-z transformation
+fisher_r_to_z <- function(r) {
+  z <- 0.5 * log((1 + r) / (1 - r))
+  return(z)
+} 
 
 # Computation of pseudo-R^2 for quasibinomial regression models
 pseudoR2 <- function(m0, m1) {
@@ -135,6 +141,19 @@ plot_final_size_by_reduction <- function(ss_data) {
   return(plot)
 }
 
+# Creates a scatter plot for the given data and names
+plot_scatter <- function(df, x_data, y_data, x_name, y_name) {
+  plot_scatter <- ggplot(df, aes(x=x_data, y=y_data)) + 
+    geom_point(alpha = 0.05) +
+    # geom_smooth(method=lm) +
+    labs(
+      x = x_name,
+      y = y_name
+    ) + 
+    theme_minimal()
+  return(plot_scatter)
+}
+
 
 # Export plots
 export_plots <- function(plot, name, width, height) {
@@ -146,14 +165,21 @@ export_plots <- function(plot, name, width, height) {
 
 ## Numerical analyses ----
 # Function to compare whether two groups are significantly different
-compare_groups <- function(group1, group2) {
+compare_groups <- function(group1, group2, is_correlation = FALSE) {
   
   desc_group1 <- get_descriptives(group1)
   desc_group2 <- get_descriptives(group2)
   
+  if (is_correlation) {
+    group1 <- fisher_r_to_z(group1)
+    group2 <- fisher_r_to_z(group2)
+  }
+  
   is_normal <- ((norm_test(group1)$p.value > 0.05) && (norm_test(group2)$p.value > 0.05))
   
-  if (!is_normal) {
+  # wilcox only necessary, when not comparing correlations (Fisher's r-to-z transformation converts the correlation coefficients into values that are 
+  # approximately normally distributed, even if the original correlations are not) and when the data is not normally distributed
+  if (!is_correlation && !is_normal) {
     test <- wilcox.test(group1, group2)
     
     Z <- ifelse(test$p.value == 0, 8, qnorm(test$p.value / 2))    # set to 8 (corresponding to p.value < 0.0001)
@@ -192,6 +218,7 @@ compare_groups <- function(group1, group2) {
   }
 }
 
+
 regression_analyses <- function(ss_data) {
   
   # model0 <- glmer(
@@ -223,7 +250,7 @@ regression_analyses <- function(ss_data) {
     net.dynamic.pct.rec ~
       1,
     family = quasibinomial,
-    data = 
+    data = ss_data
   )
   model1_quasi <- glm(
     net.dynamic.pct.rec ~
@@ -284,46 +311,61 @@ regression_analyses <- function(ss_data) {
       nb.sigma +
       
       # interactions
-      # FROM THEORY
-      # nb.alpha*nb.omega +  # clustering & homophily
-      # nb.gamma*nb.sigma +  # more infectious & more severe
-      # nb.N*nb.isselective +
-      
       ## SENSITIVITY ANALYSIS -- removing all interactions that
       #     1. are not significant at the 0.001 level
-      #     2. estimate < 0.01
-      #     3. R^2 increase < 0.01
-      # nb.N*nb.isselective +         # estimate < 0.01 - iteration 2
-      # nb.N*nb.d1 +                  # estimate < 0.01 - iteration 2
-      # nb.N*nb.alpha +             # p > 0.001 - iteration 1
-      # nb.N*nb.omega +               # estimate < 0.01 - iteration 2
-      # nb.N*nb.gamma +               # estimate < 0.01 - iteration 2
-      # nb.N*nb.sigma +               # estimate < 0.01 - iteration 2
+      #     2. estimate > 0.01 && R^2 increase < 0.01
+      # nb.N*nb.isselective +         # estimate > 0.01 && R^2 increase < 0.01
+      nb.N*nb.d1 +                  
+      # nb.N*nb.alpha +             # p > 0.001
+      # nb.N*nb.omega +               # estimate > 0.01 && R^2 increase < 0.01
+      # nb.N*nb.gamma +               # estimate < 0.01 && R^2 increase < 0.01 
+      # nb.N*nb.sigma +               # estimate < 0.01 && R^2 increase < 0.01
       
-      # nb.isselective*nb.d1 +      # p > 0.001 - iteration 1
-      # nb.isselective*nb.alpha +       # R^2 increase < 0.01 - iteration 3
-      # nb.isselective*nb.omega +       # R^2 increase < 0.01 - iteration 3
-      # nb.isselective*nb.gamma +   # p > 0.001 - iteration 1
-      # nb.isselective*nb.sigma +   # p > 0.001 - iteration 1
+      # nb.isselective*nb.d1 +      # p > 0.001
+      # nb.isselective*nb.alpha +     # estimate < 0.01 && R^2 increase < 0.01
+      # nb.isselective*nb.omega +     # estimate < 0.01 && R^2 increase < 0.01
+      # nb.isselective*nb.gamma +   # p > 0.001
+      # nb.isselective*nb.sigma +   # p > 0.001
       
-      nb.d1*nb.alpha +                  
-      # nb.d1*nb.omega +                # R^2 increase < 0.01 - iteration 3
+      # nb.d1*nb.alpha +                  
+      # nb.d1*nb.omega +              # estimate < 0.01 && R^2 increase < 0.01
       nb.d1*nb.gamma +
-      # nb.d1*nb.sigma +                # R^2 increase < 0.01 - iteration 3
+      # nb.d1*nb.sigma +              # estimate < 0.01 && R^2 increase < 0.01
       
-      nb.alpha*nb.omega +         # R^2 increase < 0.01 -- ADDED FROM THEORY
-      nb.alpha*nb.gamma +
-      # nb.alpha*nb.sigma +               # R^2 increase < 0.01 - iteration 3
+      # nb.alpha*nb.omega +           # estimate < 0.01 && R^2 increase < 0.01
+       nb.alpha*nb.gamma +
+      # nb.alpha*nb.sigma +           # estimate < 0.01 && R^2 increase < 0.01
       
-      nb.omega*nb.gamma +
-      # nb.omega*nb.sigma +               # R^2 increase < 0.01 - iteration 4
+      nb.omega*nb.gamma,
+      # nb.omega*nb.sigma +           # estimate < 0.01 && R^2 increase < 0.01
       
-      nb.gamma*nb.sigma,          # R^2 increase < 0.01 -- ADDED FROM THEORY
+      # nb.gamma*nb.sigma,            # estimate < 0.01 && R^2 increase < 0.01
+
     family = quasibinomial,
     data = ss_data
   )
   
-  
+  return(list(
+    "models" = list(
+      "model0"    = model0_quasi,
+      "model1"    = model1_quasi,
+      "model2"    = model2_quasi,
+      "model3"    = model3_quasi,
+      "model4"    = model4_quasi,
+      "model5"    = model5_quasi,
+      "model6"    = model6_quasi,
+      "model7"    = model7_quasi
+    ),
+    "pseudo_r2" = list(
+      "model1_r2" = round(pseudoR2(model0_quasi, model1_quasi), 3),
+      "model2_r2" = round(pseudoR2(model0_quasi, model2_quasi), 3),
+      "model3_r2" = round(pseudoR2(model0_quasi, model3_quasi), 3),
+      "model4_r2" = round(pseudoR2(model0_quasi, model4_quasi), 3),
+      "model5_r2" = round(pseudoR2(model0_quasi, model5_quasi), 3),
+      "model6_r2" = round(pseudoR2(model0_quasi, model6_quasi), 3),
+      "model7_r2" = round(pseudoR2(model0_quasi, model7_quasi), 3)
+    )
+  ))
 }
 
 

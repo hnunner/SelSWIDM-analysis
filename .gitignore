@@ -58,6 +58,7 @@ _targets/
 renv/library/
 renv/cache/
 renv/staging/
+renv/sandbox/
 
 # extensions
 _extensions/*
