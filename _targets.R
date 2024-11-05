@@ -8,6 +8,7 @@ library(nortest)
 library(lme4)
 library(ggeffects)
 library(viridis)
+library(ggpubr)
 
 
 # tun the R scripts in the R/ folder
@@ -41,7 +42,7 @@ list(
   
   
   # numerical ----
-  ## C1 difference of assortativity between selective and random contact reduction ----
+  ## C1: difference of assortativity between selective and random contact reduction ----
   tar_target(
     test_c1,
     compare_groups(
@@ -65,7 +66,7 @@ list(
       is_correlation = TRUE
     )
   ),
-  ## C2 difference of final outbreak size between selective and random contact reduction ----
+  ## C2: difference of final outbreak size between selective and random contact reduction ----
   tar_target(
     test_c2,
     compare_groups(
@@ -79,7 +80,7 @@ list(
         pull(net.dynamic.pct.rec)
     )
   ),
-  ## C3 effect of clustering and health behavior homophily on final outbreak size ----
+  ## C3: effect of clustering and health behavior homophily on final outbreak size ----
   tar_target(
     test_c3,
     regression_analyses(
@@ -93,7 +94,7 @@ list(
 
   
   # visualizations ----
-  ## change of homophily ----
+  ## C1: change of homophily over time between conditions ----
   tar_target(
     plot_c1_change_homophily,
     rs_data_filtered %>% plot_change_homophily()
@@ -102,16 +103,20 @@ list(
     export_plot_change_homophily,
     plot_c1_change_homophily %>% export_plots("c1_change_homophily", 2400, 1000)
   ),
-  ## final oubtreak size by reduction type ----
+  ## C2: final oubtreak size by reduction type ----
   tar_target(
     plot_c2_final_size,
-    ss_data_filtered %>% plot_final_size_by_reduction()
+    ss_data_filtered %>% plot_violin(x_var    = "nb.selective",
+                                     y_var    = "net.dynamic.pct.rec",
+                                     x_name   = "Contact reduction", 
+                                     y_name   = "Final size of epidemic",
+                                     show_p   = FALSE) 
   ),
   tar_target(
     export_plot_final_size_by_reduction,
-    plot_c2_final_size %>% export_plots("c2_final_size", 1500, 1000)
+    plot_c2_final_size %>% export_plots("c2_final_size", 1200, 1000)
   ),
-  ## marginal effects for regression analysis ----
+  ## C3: marginal effects for regression analysis ----
   ### local vs. global information x network size ----
   tar_target(
     plot_c3_me_01_dN,
@@ -168,28 +173,167 @@ list(
     export_plot_c3_me_04_omegagamma,
     plot_c3_me_04_omegagamma %>% export_plots("c3_me_04_omegagamma", 2500, 1000)
   ),
-  ## effect of gamma on clustering ----
+  ## A1.X: effect of alpha on clustering ----
   tar_target(
-    plot_gamma_clustering_filtered,
-    ss_data_filtered %>% plot_scatter(x_data = ss_data_filtered$nb.alpha,
-                                      y_data = ss_data_filtered$net.clustering.pre.epidemic.av,
+    plot_alpha_clustering_filtered,
+    ss_data_filtered %>% plot_scatter(x_var  = "nb.alpha",
+                                      y_var  = "net.clustering.pre.epidemic.av",
                                       x_name = "Preferred Proportion of Closed Triads (α)", 
-                                      y_name = expression("Clustering Coefficient at "~t["outbreak"]-1))
+                                      y_name = expression("Clustering Coefficient at "~t["outbreak-1"]))
   ),
   tar_target(
-    plot_gamma_clustering_complete,
-    ss_data_complete %>% plot_scatter(x_data = ss_data_complete$nb.alpha,
-                                      y_data = ss_data_complete$net.clustering.pre.epidemic.av,
+    plot_alpha_clustering_complete,
+    ss_data_complete %>% plot_scatter(x_var  = "nb.alpha",
+                                      y_var  = "net.clustering.pre.epidemic.av",
                                       x_name = "Preferred Proportion of Closed Triads (α)", 
-                                      y_name = expression("Clustering Coefficient at "~t["outbreak"]-1))
+                                      y_name = expression("Clustering Coefficient at "~t["outbreak-1"]))
   ),
   tar_target(
-    export_plot_gamma_clustering_filtered,
-    plot_gamma_clustering_filtered %>% export_plots("z_app_b1_gamma_clustering_filtered", 1500, 1000)
+    export_plot_alpha_clustering_filtered,
+    plot_alpha_clustering_filtered %>% export_plots("z_app_a11_alpha_clustering_filtered", 1500, 1000)
   ),
   tar_target(
-    export_plot_gamma_clustering_complete,
-    plot_gamma_clustering_complete %>% export_plots("z_app_b2_gamma_clustering_complete", 1500, 1000)
+    export_plot_alpha_clustering_complete,
+    plot_alpha_clustering_complete %>% export_plots("z_app_a12_alpha_clustering_complete", 1500, 1000)
+  ),
+  ## A2.X: effect of alpha on average path length ----
+  tar_target(
+    plot_alpha_pathlength_filtered,
+    ss_data_filtered %>% plot_scatter(x_var  = "nb.alpha",
+                                      y_var  = "net.pathlength.pre.epidemic.av",
+                                      x_name = "Preferred Proportion of Closed Triads (α)", 
+                                      y_name = expression("Average path length at "~t["outbreak-1"]))
+  ),
+  tar_target(
+    plot_alpha_pathlength_complete,
+    ss_data_complete %>% plot_scatter(x_var  = "nb.alpha",
+                                      y_var  = "net.pathlength.pre.epidemic.av",
+                                      x_name = "Preferred Proportion of Closed Triads (α)", 
+                                      y_name = expression("Average path length at "~t["outbreak-1"]))
+  ),
+  tar_target(
+    export_plot_alpha_pathlength_filtered,
+    plot_alpha_pathlength_filtered %>% export_plots("z_app_a21_alpha_pathlength_filtered", 1500, 1000)
+  ),
+  tar_target(
+    export_plot_alpha_pathlength_complete,
+    plot_alpha_pathlength_complete %>% export_plots("z_app_a22_alpha_pathlength_complete", 1500, 1000)
+  ),
+  ## A3.X: effect of omega on homophily ----
+  tar_target(
+    plot_omega_homophily_filtered,
+    ss_data_filtered %>% plot_scatter(x_var  = "nb.omega",
+                                      y_var  = "net.assortativity.risk.perception.pre.epidemic",
+                                      x_name = "Likelihood of ties similar in risk perception (ω)", 
+                                      y_name = expression("Homophily at "~t["outbreak-1"]))
+  ),
+  tar_target(
+    plot_omega_homophily_complete,
+    ss_data_complete %>% plot_scatter(x_var  = "nb.omega",
+                                      y_var  = "net.assortativity.risk.perception.pre.epidemic",
+                                      x_name = "Likelihood of ties similar in risk perception (ω)", 
+                                      y_name = expression("Homophily at "~t["outbreak-1"]))
+  ),
+  tar_target(
+    export_plot_omega_homophily_filtered,
+    plot_omega_homophily_filtered %>% export_plots("z_app_a31_omega_homophily_filtered", 1500, 1000)
+  ),
+  tar_target(
+    export_plot_omega_homophily_complete,
+    plot_omega_homophily_complete %>% export_plots("z_app_a32_omega_homophily_complete", 1500, 1000)
+  ),
+  ## A4: effect of selective contact reduction and network size on final outbreak size ----
+  tar_target(
+    plot_N_fos,
+    ss_data_filtered %>% plot_violin(x_var    = "nb.selective",
+                                     y_var    = "net.dynamic.pct.rec",
+                                     x_name   = "Contact reduction", 
+                                     y_name   = "Final size of epidemic",
+                                     wrap_var = "nb.N")
+  ),
+  tar_target(
+    export_plot_N_fos,
+    plot_N_fos %>% export_plots("z_app_a40_N_fos", 2500, 1000)
+  ),
+  ## A5: effect of infectivity on final outbreak size ----
+  tar_target(
+    plot_gamma_fos,
+    ss_data_filtered %>% 
+      mutate(
+        nb.gamma.bin = cut(nb.gamma, 
+                           breaks = seq(0.1, 0.40, length.out = 7), 
+                           include.lowest = TRUE,
+                           labels = c("γ = 0.10-0.15",
+                                      "γ = 0.15-0.20",
+                                      "γ = 0.20-0.25",
+                                      "γ = 0.25-0.30",
+                                      "γ = 0.30-0.35",
+                                      "γ = 0.35-0.40"))
+      ) %>% 
+      plot_violin(x_var    = "nb.selective",
+                  y_var    = "net.dynamic.pct.rec",
+                  x_name   = "Contact reduction", 
+                  y_name   = "Final size of epidemic",
+                  wrap_var = "nb.gamma.bin")
+  ),
+  tar_target(
+    export_plot_gamma_fos,
+    plot_gamma_fos %>% export_plots("z_app_a50_gamma_fos", 2500, 1000)
+  ),
+  ## A6: effect of disease severity on final outbreak size ----
+  tar_target(
+    plot_sigma_fos,
+    ss_data_filtered %>% 
+      mutate(
+        nb.sigma.bin = cut(nb.sigma, 
+                           breaks = seq(1, 3, length.out = 5), 
+                           include.lowest = TRUE,
+                           labels = c("σ = 1.0-1.5", 
+                                      "σ = 1.5-2.0", 
+                                      "σ = 2.0-2.5", 
+                                      "σ = 2.5-3.0"))
+      ) %>% 
+      plot_violin(x_var    = "nb.selective",
+                  y_var    = "net.dynamic.pct.rec",
+                  x_name   = "Contact reduction", 
+                  y_name   = "Final size of epidemic",
+                  wrap_var = "nb.sigma.bin")
+  ),
+  tar_target(
+    export_plot_sigma_fos,
+    plot_sigma_fos %>% export_plots("z_app_a60_sigma_fos", 2500, 1000)
+  ),
+  ## A7: combined effect of infectivity and disease severity on final outbreak size ----
+  tar_target(
+    plot_gamma_sigma_fos,
+    ss_data_filtered %>% 
+      mutate(
+        nb.gamma.bin = cut(nb.gamma, 
+                           breaks = seq(0.1, 0.40, length.out = 7), 
+                           include.lowest = TRUE,
+                           labels = c("γ = 0.10-0.15",
+                                      "γ = 0.15-0.20",
+                                      "γ = 0.20-0.25",
+                                      "γ = 0.25-0.30",
+                                      "γ = 0.30-0.35",
+                                      "γ = 0.35-0.40")),
+        nb.sigma.bin = cut(nb.sigma, 
+                           breaks = seq(1, 3, length.out = 5), 
+                           include.lowest = TRUE,
+                           labels = c("σ = 1.0-1.5", 
+                                      "σ = 1.5-2.0", 
+                                      "σ = 2.0-2.5", 
+                                      "σ = 2.5-3.0"))
+      ) %>% 
+      plot_violin(x_var    = "nb.selective",
+                  y_var    = "net.dynamic.pct.rec",
+                  x_name   = "Contact reduction", 
+                  y_name   = "Final size of epidemic",
+                  wrap_var = "nb.gamma.bin ~ nb.sigma.bin")
+  ),
+  tar_target(
+    export_plot_gamma_sigma_fos,
+    plot_gamma_sigma_fos %>% export_plots("z_app_a70_gamma_sigma_fos", 4500, 4500)
   ),
 
     

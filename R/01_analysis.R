@@ -1,7 +1,4 @@
 # LOCAL HELPER FUNCTIONS ----
-
-
-# LOCAL HELPER FUNCTIONS ----
 # Export a plot
 export_plot <- function(plot, name, plots_dir = "./plots/", width, height, res) {
   # create directory if it doesn't exist
@@ -45,7 +42,7 @@ get_descriptives <- function(data) {
 norm_test <- function(data) {
   
   # Shapiro-Wilk normality test
-  #norm_test <- shapiro.test(data)                                # error: too many observations --> Kolmogorov-Smirnov normality tes
+  #norm_test <- shapiro.test(data)                                # error: too many observations --> Kolmogorov-Smirnov normality test
   
   # Kolmogorov-Smirnov normality test
   #norm_test <- ks.test(data, "pnorm", mean(data), sd(data))      # warning: ties in the data --> Anderson-Darling normality test
@@ -128,25 +125,9 @@ plot_change_homophily <- function(rs_data) {
   return(plot)
 }
 
-# Visualization of final outbreak size by reduction type (random vs. selective)
-plot_final_size_by_reduction <- function(ss_data) {
-  
-  # plot the data
-  plot <- ggplot(ss_data, aes(x=nb.selective, y=net.dynamic.pct.rec, fill=nb.selective)) + 
-    geom_violin(alpha = 0.5) +
-    geom_boxplot(width = 0.075) +
-    labs(
-      x="Contact reduction",
-      y="Final size of epidemic"
-    ) + 
-    theme_minimal()
-  
-  return(plot)
-}
-
 # Creates a scatter plot for the given data and names
-plot_scatter <- function(df, x_data, y_data, x_name, y_name) {
-  plot_scatter <- ggplot(df, aes(x=x_data, y=y_data)) + 
+plot_scatter <- function(df, x_var, y_var, x_name, y_name) {
+  plot_scatter <- ggplot(df, aes_string(x=x_var, y=y_var)) + 
     geom_point(alpha = 0.05) +
     # geom_smooth(method=lm) +
     labs(
@@ -155,6 +136,36 @@ plot_scatter <- function(df, x_data, y_data, x_name, y_name) {
     ) + 
     theme_minimal()
   return(plot_scatter)
+}
+
+# Creates a violin plot for the given data and names
+plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_var = NULL) {
+  
+  # basic violin plot
+  plot_violin <- ggplot(df, aes(x = .data[[x_var]], y = .data[[y_var]], fill = .data[[x_var]])) + 
+    geom_violin(alpha = 0.5) +
+    geom_boxplot(width = 0.075) +
+    labs(
+      x = x_name,
+      y = y_name
+    ) + 
+    theme_minimal()
+  
+  # p-value(s)
+  if (show_p) {
+    plot_violin <- plot_violin + 
+      stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
+                         method = "wilcox.test", 
+                         label.x = 1.175, label.y = 102)
+  }
+  
+  # facet wrap
+  if (!is.null(wrap_var)) {
+    plot_violin <- plot_violin + 
+      facet_grid(as.formula(paste("~", wrap_var)))
+  }
+  
+  return(plot_violin)
 }
 
 # Creates marginal effects plots for interaction effects of regression models
@@ -197,8 +208,6 @@ plot_marginal_effects <- function(model, pred, mod, mod_bins, labels) {
   
   return(p)
 }
-  
-
 
 # Export plots
 export_plots <- function(plot, name, width, height) {
