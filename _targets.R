@@ -9,6 +9,7 @@ library(lme4)
 library(ggeffects)
 library(viridis)
 library(ggpubr)
+library(patchwork)
 
 
 # tun the R scripts in the R/ folder
@@ -91,21 +92,21 @@ list(
         )
     )
   ),
-
+  
   
   # visualizations ----
   ## C1: change of homophily over time between conditions ----
   tar_target(
-    plot_c1_change_homophily,
+    plot_c1,
     rs_data_filtered %>% plot_change_homophily()
   ),
   tar_target(
-    export_plot_change_homophily,
-    plot_c1_change_homophily %>% export_plots("c1_change_homophily", 2400, 1000)
+    export_plot_c1,
+    plot_c1 %>% export_plots("c1_change_homophily", 2400, 1000)
   ),
   ## C2: final oubtreak size by reduction type ----
   tar_target(
-    plot_c2_final_size,
+    plot_c2,
     ss_data_filtered %>% plot_violin(x_var    = "nb.selective",
                                      y_var    = "net.dynamic.pct.rec",
                                      x_name   = "Contact reduction", 
@@ -113,138 +114,148 @@ list(
                                      show_p   = FALSE) 
   ),
   tar_target(
-    export_plot_final_size_by_reduction,
-    plot_c2_final_size %>% export_plots("c2_final_size", 1200, 1000)
+    export_plot_c2,
+    plot_c2 %>% export_plots("c2_final_size", 1200, 1000)
   ),
   ## C3: marginal effects for regression analysis ----
   ### local vs. global information x network size ----
   tar_target(
-    plot_c3_me_01_dN,
+    plot_c3_me_01,
     test_c3$models[["model7"]] %>% plot_marginal_effects(pred = "nb.d1", 
-                                                       mod = "nb.N",
-                                                       mod_bins = seq(80, 480, 80),
-                                                       labels = list("x" = "Weight of local risk perception (d)",
-                                                                     "y" = "Final outbreak size",
-                                                                     "color" = "Network\nsize (N)"))
+                                                         mod = "nb.N",
+                                                         mod_bins = seq(80, 480, 80),
+                                                         mod_group = 1,
+                                                         labels = list("x" = "Weight of local risk perception (d)",
+                                                                       "y" = "Final outbreak size",
+                                                                       "color" = "Network\nsize (N)"))
   ),
   tar_target(
-    export_plot_me_01_dN,
-    plot_c3_me_01_dN %>% export_plots("c3_me_01_dN", 2500, 1000)
+    export_plot_c3_me_01,
+    plot_c3_me_01 %>% export_plots("c3_me_01_dN", 2500, 1000)
   ),
   ### local vs. global information x infectivity ----
   tar_target(
-    plot_c3_me_02_dgamma,
+    plot_c3_me_02,
     test_c3$models[["model7"]] %>% plot_marginal_effects(pred = "nb.d1", 
-                                                       mod = "nb.gamma",
-                                                       mod_bins = seq(0.1, 0.4, 0.05),
-                                                       labels = list("x" = "Weight of local risk perception (d)",
-                                                                     "y" = "Final outbreak size",
-                                                                     "color" = "Disease\ninfectivity (γ)"))
+                                                         mod = "nb.gamma",
+                                                         mod_bins = seq(0.1, 0.4, 0.05),
+                                                         mod_group = 2,
+                                                         labels = list("x" = "Weight of local risk perception (d)",
+                                                                       "y" = "Final outbreak size",
+                                                                       "color" = "Disease\ninfectivity (γ)"))
   ),
   tar_target(
-    export_plot_me_02_dgamma,
-    plot_c3_me_02_dgamma %>% export_plots("c3_me_02_dgamma", 2500, 1000)
+    export_plot_c3_me_02,
+    plot_c3_me_02 %>% export_plots("c3_me_02_dgamma", 2500, 1000)
   ),
   ### clustering x infectivity ----
   tar_target(
-    plot_c3_me_03_alphagamma,
+    plot_c3_me_03,
     test_c3$models[["model7"]] %>% plot_marginal_effects(pred = "nb.alpha", 
-                                                       mod = "nb.gamma",
-                                                       mod_bins = seq(0.1, 0.4, 0.05),
-                                                       labels = list("x" = "Preferred proportion of closed triads (α)",
-                                                                     "y" = "Final outbreak size",
-                                                                     "color" = "Disease\ninfectivity (γ)"))
+                                                         mod = "nb.gamma",
+                                                         mod_bins = seq(0.1, 0.4, 0.05),
+                                                         mod_group = 2,
+                                                         labels = list("x" = "Preferred proportion of closed triads (α)",
+                                                                       "y" = "Final outbreak size",
+                                                                       "color" = "Disease\ninfectivity (γ)"))
   ),
   tar_target(
-    export_plot_c3_me_03_alphagamma,
-    plot_c3_me_03_alphagamma %>% export_plots("c3_me_03_alphagamma", 2500, 1000)
+    export_plot_c3_me_03,
+    plot_c3_me_03 %>% export_plots("c3_me_03_alphagamma", 2500, 1000)
   ),
   ### homophily x infectivity ----
   tar_target(
-    plot_c3_me_04_omegagamma,
+    plot_c3_me_04,
     test_c3$models[["model7"]] %>% plot_marginal_effects(pred = "nb.omega", 
-                                                       mod = "nb.gamma",
-                                                       mod_bins = seq(0.1, 0.4, 0.05),
-                                                       labels = list("x" = "Likelihood of ties similar in risk perception (ω)",
-                                                                     "y" = "Final outbreak size",
-                                                                     "color" = "Disease\ninfectivity (γ)"))
+                                                         mod = "nb.gamma",
+                                                         mod_bins = seq(0.1, 0.4, 0.05),
+                                                         mod_group = 2,
+                                                         labels = list("x" = "Likelihood of ties similar in risk perception (ω)",
+                                                                       "y" = "Final outbreak size",
+                                                                       "color" = "Disease\ninfectivity (γ)"))
   ),
   tar_target(
-    export_plot_c3_me_04_omegagamma,
-    plot_c3_me_04_omegagamma %>% export_plots("c3_me_04_omegagamma", 2500, 1000)
+    export_plot_c3_me_04,
+    plot_c3_me_04 %>% export_plots("c3_me_04_omegagamma", 2500, 1000)
   ),
-  ## A1.X: effect of alpha on clustering ----
+  
+  ## A: descriptive statistics ----
+  # nothing to see here, all done in 01_analysis.qmd
+  
+  ## B: effect of model network parameters on network properties ----
+  ### B.1: effect of alpha on clustering ----
   tar_target(
-    plot_alpha_clustering_filtered,
+    plot_app_b11,
     ss_data_filtered %>% plot_scatter(x_var  = "nb.alpha",
                                       y_var  = "net.clustering.pre.epidemic.av",
                                       x_name = "Preferred Proportion of Closed Triads (α)", 
                                       y_name = expression("Clustering Coefficient at "~t["outbreak-1"]))
   ),
   tar_target(
-    plot_alpha_clustering_complete,
+    plot_app_b12,
     ss_data_complete %>% plot_scatter(x_var  = "nb.alpha",
                                       y_var  = "net.clustering.pre.epidemic.av",
                                       x_name = "Preferred Proportion of Closed Triads (α)", 
                                       y_name = expression("Clustering Coefficient at "~t["outbreak-1"]))
   ),
   tar_target(
-    export_plot_alpha_clustering_filtered,
-    plot_alpha_clustering_filtered %>% export_plots("z_app_a11_alpha_clustering_filtered", 1500, 1000)
+    export_plot_app_b11,
+    plot_app_b11 %>% export_plots("b11_alpha_clustering_filtered", 1500, 1000, is_appendix = TRUE)
   ),
   tar_target(
-    export_plot_alpha_clustering_complete,
-    plot_alpha_clustering_complete %>% export_plots("z_app_a12_alpha_clustering_complete", 1500, 1000)
+    export_plot_app_b12,
+    plot_app_b12 %>% export_plots("b12_alpha_clustering_complete", 1500, 1000, is_appendix = TRUE)
   ),
-  ## A2.X: effect of alpha on average path length ----
+  ### B.2: effect of alpha on average path length ----
   tar_target(
-    plot_alpha_pathlength_filtered,
+    plot_app_b21,
     ss_data_filtered %>% plot_scatter(x_var  = "nb.alpha",
                                       y_var  = "net.pathlength.pre.epidemic.av",
                                       x_name = "Preferred Proportion of Closed Triads (α)", 
                                       y_name = expression("Average path length at "~t["outbreak-1"]))
   ),
   tar_target(
-    plot_alpha_pathlength_complete,
+    plot_app_b22,
     ss_data_complete %>% plot_scatter(x_var  = "nb.alpha",
                                       y_var  = "net.pathlength.pre.epidemic.av",
                                       x_name = "Preferred Proportion of Closed Triads (α)", 
                                       y_name = expression("Average path length at "~t["outbreak-1"]))
   ),
   tar_target(
-    export_plot_alpha_pathlength_filtered,
-    plot_alpha_pathlength_filtered %>% export_plots("z_app_a21_alpha_pathlength_filtered", 1500, 1000)
+    export_plot_app_b21,
+    plot_app_b21 %>% export_plots("b21_alpha_pathlength_filtered", 1500, 1000, is_appendix = TRUE)
   ),
   tar_target(
-    export_plot_alpha_pathlength_complete,
-    plot_alpha_pathlength_complete %>% export_plots("z_app_a22_alpha_pathlength_complete", 1500, 1000)
+    export_plot_app_b22,
+    plot_app_b22 %>% export_plots("b22_alpha_pathlength_complete", 1500, 1000, is_appendix = TRUE)
   ),
-  ## A3.X: effect of omega on homophily ----
+  ### B.3: effect of omega on homophily ----
   tar_target(
-    plot_omega_homophily_filtered,
+    plot_app_b31,
     ss_data_filtered %>% plot_scatter(x_var  = "nb.omega",
                                       y_var  = "net.assortativity.risk.perception.pre.epidemic",
                                       x_name = "Likelihood of ties similar in risk perception (ω)", 
                                       y_name = expression("Homophily at "~t["outbreak-1"]))
   ),
   tar_target(
-    plot_omega_homophily_complete,
+    plot_app_b32,
     ss_data_complete %>% plot_scatter(x_var  = "nb.omega",
                                       y_var  = "net.assortativity.risk.perception.pre.epidemic",
                                       x_name = "Likelihood of ties similar in risk perception (ω)", 
                                       y_name = expression("Homophily at "~t["outbreak-1"]))
   ),
   tar_target(
-    export_plot_omega_homophily_filtered,
-    plot_omega_homophily_filtered %>% export_plots("z_app_a31_omega_homophily_filtered", 1500, 1000)
+    export_plot_app_b31,
+    plot_app_b31 %>% export_plots("b31_omega_homophily_filtered", 1500, 1000, is_appendix = TRUE)
   ),
   tar_target(
-    export_plot_omega_homophily_complete,
-    plot_omega_homophily_complete %>% export_plots("z_app_a32_omega_homophily_complete", 1500, 1000)
+    export_plot_app_b32_omega_homophily_complete,
+    plot_app_b32 %>% export_plots("b32_omega_homophily_complete", 1500, 1000, is_appendix = TRUE)
   ),
-  ## A4: effect of selective contact reduction and network size on final outbreak size ----
+  ## C: effect of model parameters on final outbreak size ----
+  ### C.1: effect of network size on final outbreak size ----
   tar_target(
-    plot_N_fos,
+    plot_app_c10,
     ss_data_filtered %>% plot_violin(x_var    = "nb.selective",
                                      y_var    = "net.dynamic.pct.rec",
                                      x_name   = "Contact reduction", 
@@ -252,12 +263,13 @@ list(
                                      wrap_var = "nb.N")
   ),
   tar_target(
-    export_plot_N_fos,
-    plot_N_fos %>% export_plots("z_app_a40_N_fos", 2500, 1000)
+    export_plot_app_c10,
+    plot_app_c10 %>% export_plots("c10_N_fos", 2500, 1000, is_appendix = TRUE)
   ),
-  ## A5: effect of infectivity on final outbreak size ----
+  ### C.2: effect of diseas parameters on final outbreak size ----
+  #### C.2.1: effect of infectivity on final outbreak size ----
   tar_target(
-    plot_gamma_fos,
+    plot_app_c21,
     ss_data_filtered %>% 
       mutate(
         nb.gamma.bin = cut(nb.gamma, 
@@ -277,12 +289,12 @@ list(
                   wrap_var = "nb.gamma.bin")
   ),
   tar_target(
-    export_plot_gamma_fos,
-    plot_gamma_fos %>% export_plots("z_app_a50_gamma_fos", 2500, 1000)
+    export_plot_app_c21,
+    plot_app_c21 %>% export_plots("c21_gamma_fos", 2500, 1000, is_appendix = TRUE)
   ),
-  ## A6: effect of disease severity on final outbreak size ----
+  #### C.2.2: effect of disease severity on final outbreak size ----
   tar_target(
-    plot_sigma_fos,
+    plot_app_c22,
     ss_data_filtered %>% 
       mutate(
         nb.sigma.bin = cut(nb.sigma, 
@@ -300,12 +312,12 @@ list(
                   wrap_var = "nb.sigma.bin")
   ),
   tar_target(
-    export_plot_sigma_fos,
-    plot_sigma_fos %>% export_plots("z_app_a60_sigma_fos", 2500, 1000)
+    export_plot_app_c22,
+    plot_app_c22 %>% export_plots("c22_sigma_fos", 2500, 1000, is_appendix = TRUE)
   ),
-  ## A7: combined effect of infectivity and disease severity on final outbreak size ----
+  #### C.2.3: combined effect of infectivity and disease severity on final outbreak size ----
   tar_target(
-    plot_gamma_sigma_fos,
+    plot_app_c23,
     ss_data_filtered %>% 
       mutate(
         nb.gamma.bin = cut(nb.gamma, 
@@ -332,11 +344,116 @@ list(
                   wrap_var = "nb.gamma.bin ~ nb.sigma.bin")
   ),
   tar_target(
-    export_plot_gamma_sigma_fos,
-    plot_gamma_sigma_fos %>% export_plots("z_app_a70_gamma_sigma_fos", 4500, 4500)
+    export_plot_app_c23,
+    plot_app_c23 %>% export_plots("c23_gamma_sigma_fos", 4500, 4500, is_appendix = TRUE)
   ),
-
-    
+  ### C.3: effect of local vs. global information on final outbreak size ----
+  tar_target(
+    plot_app_c30,
+    ss_data_filtered %>% 
+      mutate(
+        nb.d.bin = cut(nb.alpha, 
+                       breaks = seq(0.0, 1.0, length.out = 6),
+                       include.lowest = TRUE,
+                       labels = c("d = 0.0-0.2",
+                                  "d = 0.2-0.4",
+                                  "d = 0.4-0.6",
+                                  "d = 0.6-0.8",
+                                  "d = 0.8-1.0")),
+      ) %>% 
+      plot_violin(x_var    = "nb.selective",
+                  y_var    = "net.dynamic.pct.rec",
+                  x_name   = "Contact reduction", 
+                  y_name   = "Final size of epidemic",
+                  wrap_var = "nb.d.bin")
+  ),
+  tar_target(
+    export_plot_app_c30,
+    plot_app_c30 %>% export_plots("c30_d_fos", 2500, 1000, is_appendix = TRUE)
+  ),
+  ### C.4: effect of network model parameters on final outbreak size ----
+  #### C.4.1.: effect of clustering on final outbreak size ----
+  tar_target(
+    plot_app_c41,
+    ss_data_filtered %>% 
+      mutate(
+        nb.alpha.bin = cut(nb.alpha, 
+                           breaks = seq(0.0, 1.0, length.out = 6),
+                           include.lowest = TRUE,
+                           labels = c("α = 0.0-0.2",
+                                      "α = 0.2-0.4",
+                                      "α = 0.4-0.6",
+                                      "α = 0.6-0.8",
+                                      "α = 0.8-1.0")),
+      ) %>% 
+      plot_violin(x_var    = "nb.selective",
+                  y_var    = "net.dynamic.pct.rec",
+                  x_name   = "Contact reduction", 
+                  y_name   = "Final size of epidemic",
+                  wrap_var = "nb.alpha.bin")
+  ),
+  tar_target(
+    export_plot_app_c41,
+    plot_app_c41 %>% export_plots("c41_alpha_fos", 2500, 1000, is_appendix = TRUE)
+  ),
+  #### C.4.2.: effect of homophily on final outbreak size ----
+  tar_target(
+    plot_app_c42,
+    ss_data_filtered %>% 
+      mutate(
+        nb.omega.bin = cut(nb.omega, 
+                           breaks = seq(0.0, 1.0, length.out = 6),
+                           include.lowest = TRUE,
+                           labels = c("ω = 0.0-0.2",
+                                      "ω = 0.2-0.4",
+                                      "ω = 0.4-0.6",
+                                      "ω = 0.6-0.8",
+                                      "ω = 0.8-1.0")),
+      ) %>% 
+      plot_violin(x_var    = "nb.selective",
+                  y_var    = "net.dynamic.pct.rec",
+                  x_name   = "Contact reduction", 
+                  y_name   = "Final size of epidemic",
+                  wrap_var = "nb.omega.bin")
+  ),
+  tar_target(
+    export_plot_app_c42,
+    plot_app_c42 %>% export_plots("c42_omega_fos", 2500, 1000, is_appendix = TRUE)
+  ),
+  #### C.4.3.: combined effect of clustering and homophily on final outbreak size ----
+  tar_target(
+    plot_app_c43,
+    ss_data_filtered %>% 
+      mutate(
+        nb.alpha.bin = cut(nb.alpha, 
+                           breaks = seq(0.0, 1.0, length.out = 6),
+                           include.lowest = TRUE,
+                           labels = c("α = 0.0-0.2",
+                                      "α = 0.2-0.4",
+                                      "α = 0.4-0.6",
+                                      "α = 0.6-0.8",
+                                      "α = 0.8-1.0")),
+        nb.omega.bin = cut(nb.omega, 
+                           breaks = seq(0.0, 1.0, length.out = 6),
+                           include.lowest = TRUE,
+                           labels = c("ω = 0.0-0.2",
+                                      "ω = 0.2-0.4",
+                                      "ω = 0.4-0.6",
+                                      "ω = 0.6-0.8",
+                                      "ω = 0.8-1.0")),
+      ) %>% 
+      plot_violin(x_var    = "nb.selective",
+                  y_var    = "net.dynamic.pct.rec",
+                  x_name   = "Contact reduction", 
+                  y_name   = "Final size of epidemic",
+                  wrap_var = "nb.omega.bin ~ nb.alpha.bin")
+  ),
+  tar_target(
+    export_plot_app_c43,
+    plot_app_c43 %>% export_plots("c43_alpha_omega_fos", 4500, 4500, is_appendix = TRUE)
+  ),
+  
+  
   # render the report ----
   tar_render(report_analysis, "reports/01_analysis.qmd")
   

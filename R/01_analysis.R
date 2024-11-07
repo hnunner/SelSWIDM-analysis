@@ -12,17 +12,20 @@ export_plot <- function(plot, name, plots_dir = "./plots/", width, height, res) 
 }
 
 # Export a plot for print
-export_plot_print <- function(plot, name, width, height, plots_dir = "./plots/print/") {
+export_plot_print <- function(plot, name, width, height, is_appendix = FALSE) {
+  plots_dir <- ifelse(is_appendix, "./plots/print/appendix/", "./plots/print/")
   export_plot(plot, name, plots_dir, width, height, 300)
 }
 
 # Export a plot for presentation
-export_plot_presentation <- function(plot, name, width, height, plots_dir = "./plots/presentation/") {
+export_plot_presentation <- function(plot, name, width, height, is_appendix = FALSE) {
+  plots_dir <- ifelse(is_appendix, "./plots/presentation/appendix/", "./plots/presentation/")
   export_plot(plot, name, plots_dir, round(width/2/10, 0)*10, round(height/2/10, 0)*10, 150)
 }
 
 # Export a plot for web
-export_plot_web <- function(plot, name, width, height, plots_dir = "./plots/web/") {
+export_plot_web <- function(plot, name, width, height, is_appendix = FALSE) {
+  plots_dir <- ifelse(is_appendix, "./plots/web/appendix/", "./plots/web/")
   export_plot(plot, name, plots_dir, round(width/4/10, 0)*10, round(height/4/10, 0)*10, 72)
 }
 
@@ -169,7 +172,7 @@ plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_va
 }
 
 # Creates marginal effects plots for interaction effects of regression models
-plot_marginal_effects <- function(model, pred, mod, mod_bins, labels) {
+plot_marginal_effects <- function(model, pred, mod, mod_bins, mod_group, labels) {
 
   # data preparations  
   predicted_data <- ggpredict(
@@ -182,7 +185,24 @@ plot_marginal_effects <- function(model, pred, mod, mod_bins, labels) {
   
   # color blind compatible colors
   values <- unique(predicted_data$group)
-  color_palette <- setNames(viridis(length(values), direction = -1), values)
+  if (mod_group == 1) {
+    viridis_option = "viridis"
+  } else if (mod_group == 2) {
+    viridis_option = "plasma"
+  } else if (mod_group == 3) {
+    viridis_option = "magma"
+  } else if (mod_group == 4) {
+    viridis_option = "inferno"
+  } else if (mod_group == 5) {
+    viridis_option = "cividis"
+  } else if (mod_group == 6) {
+    viridis_option = "mako"
+  } else if (mod_group == 7) {
+    viridis_option = "rocket"
+  } else {
+    viridis_option = "turbo"
+  }
+  color_palette <- setNames(viridis(length(values), option = viridis_option, direction = -1), values)
   
   # plot
   p <- ggplot(predicted_data, aes(x = x, y = predicted, color = group)) +
@@ -210,10 +230,10 @@ plot_marginal_effects <- function(model, pred, mod, mod_bins, labels) {
 }
 
 # Export plots
-export_plots <- function(plot, name, width, height) {
-  export_plot_print(plot, name, width, height)
-  export_plot_presentation(plot, name, width, height)
-  export_plot_web(plot, name, width, height)
+export_plots <- function(plot, name, width, height, is_appendix = FALSE) {
+  export_plot_print(plot, name, width, height, is_appendix)
+  export_plot_presentation(plot, name, width, height, is_appendix)
+  export_plot_web(plot, name, width, height, is_appendix)
 }
 
 
