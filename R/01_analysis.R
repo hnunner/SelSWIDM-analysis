@@ -112,18 +112,27 @@ plot_change_homophily <- function(rs_data) {
       Q3 = quantile(net.assortativity.risk.perception, 0.75)
     )
   
+  # viridis colors
+  nb_selective_values <- unique(summary_data$nb.selective)
+  color_palette <- setNames(viridis(length(nb_selective_values), 
+                                    option = "viridis", 
+                                    direction = -1), 
+                            nb_selective_values)
+  
   # plot the data
   plot <- ggplot(summary_data, aes(x = sim.round, y = mdn, color = nb.selective, fill = nb.selective)) +
     geom_line(linewidth = 1) +
     geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = 0.3, color = NA) +
     labs(
-      x = "Simulation Round",
-      y = "Homophily",
+      x = "Time step",
+      y = "Healht behavior homophily",
       color = "Contact Reduction",
       fill = "Contact Reduction"
     ) +
     theme_minimal() +
-    xlim(1, 40)
+    xlim(1, 40) +
+    scale_color_manual(values = color_palette) +
+    scale_fill_manual(values = color_palette)
 
   return(plot)
 }
@@ -144,15 +153,24 @@ plot_scatter <- function(df, x_var, y_var, x_name, y_name) {
 # Creates a violin plot for the given data and names
 plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_var = NULL) {
   
+  # viridis colors
+  nb_selective_values <- unique(df$nb.selective)
+  color_palette <- setNames(viridis(length(nb_selective_values), 
+                                    option = "viridis", 
+                                    direction = -1), 
+                            nb_selective_values)
+  
   # basic violin plot
   plot_violin <- ggplot(df, aes(x = .data[[x_var]], y = .data[[y_var]], fill = .data[[x_var]])) + 
-    geom_violin(alpha = 0.5) +
-    geom_boxplot(width = 0.075) +
+    geom_violin(alpha = 0.3) +
+    geom_boxplot(width = 0.075, alpha = 0.6) +
     labs(
       x = x_name,
       y = y_name
     ) + 
-    theme_minimal()
+    theme_minimal() +
+    scale_color_manual(values = color_palette) +
+    scale_fill_manual(values = color_palette)
   
   # p-value(s)
   if (show_p) {

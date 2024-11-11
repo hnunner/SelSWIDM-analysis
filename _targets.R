@@ -4,6 +4,8 @@ library(tarchetypes)
 
 # additional packages
 library(tidyverse)
+library(ggplot2)
+library(scales)
 library(nortest)
 library(lme4)
 library(ggeffects)
