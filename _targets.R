@@ -4,8 +4,6 @@ library(tarchetypes)
 
 # additional packages
 library(tidyverse)
-library(ggplot2)
-library(scales)
 library(nortest)
 library(lme4)
 library(ggeffects)
@@ -133,7 +131,7 @@ list(
   ),
   tar_target(
     export_plot_c3_me_01,
-    plot_c3_me_01 %>% export_plots("c3_me_01_dN", 2500, 1000)
+    plot_c3_me_01 %>% export_plots("c3_me_01_dN", 1500, 1000)
   ),
   ### local vs. global information x infectivity ----
   tar_target(
@@ -148,7 +146,7 @@ list(
   ),
   tar_target(
     export_plot_c3_me_02,
-    plot_c3_me_02 %>% export_plots("c3_me_02_dgamma", 2500, 1000)
+    plot_c3_me_02 %>% export_plots("c3_me_02_dgamma", 1500, 1000)
   ),
   ### clustering x infectivity ----
   tar_target(
@@ -163,7 +161,7 @@ list(
   ),
   tar_target(
     export_plot_c3_me_03,
-    plot_c3_me_03 %>% export_plots("c3_me_03_alphagamma", 2500, 1000)
+    plot_c3_me_03 %>% export_plots("c3_me_03_alphagamma", 1500, 1000)
   ),
   ### homophily x infectivity ----
   tar_target(
@@ -178,7 +176,7 @@ list(
   ),
   tar_target(
     export_plot_c3_me_04,
-    plot_c3_me_04 %>% export_plots("c3_me_04_omegagamma", 2500, 1000)
+    plot_c3_me_04 %>% export_plots("c3_me_04_omegagamma", 1500, 1000)
   ),
   
   ## A: descriptive statistics ----
