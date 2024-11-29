@@ -126,8 +126,8 @@ plot_change_homophily <- function(rs_data) {
     labs(
       x = "Time step",
       y = "Healht behavior homophily",
-      color = "Contact Reduction",
-      fill = "Contact Reduction"
+      color = "Contact reduction",
+      fill = "Contact reduction"
     ) +
     theme_minimal() +
     xlim(1, 40) +
@@ -157,7 +157,7 @@ plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_va
   nb_selective_values <- unique(df$nb.selective)
   color_palette <- setNames(viridis(length(nb_selective_values), 
                                     option = "viridis", 
-                                    direction = -1), 
+                                    direction = 1), 
                             nb_selective_values)
   
   # basic violin plot
@@ -166,7 +166,9 @@ plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_va
     geom_boxplot(width = 0.075, alpha = 0.6) +
     labs(
       x = x_name,
-      y = y_name
+      y = y_name,
+      color = "Contact reduction",
+      fill = "Contact reduction"
     ) + 
     theme_minimal() +
     scale_color_manual(values = color_palette) +
@@ -174,10 +176,11 @@ plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_va
   
   # p-value(s)
   if (show_p) {
+    label_x <- ifelse(grepl("~", wrap_var, fixed = TRUE), 1.35, 1.175)
     plot_violin <- plot_violin + 
       stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
                          method = "wilcox.test", 
-                         label.x = 1.175, label.y = 102)
+                         label.x = label_x, label.y = 102)
   }
   
   # facet wrap

@@ -102,7 +102,7 @@ list(
   ),
   tar_target(
     export_plot_c1,
-    plot_c1 %>% export_plots("c1_change_homophily", 2400, 1000)
+    plot_c1 %>% export_plots("c1_change_homophily", 1800, 1000)
   ),
   ## C2: final oubtreak size by reduction type ----
   tar_target(
@@ -110,12 +110,12 @@ list(
     ss_data_filtered %>% plot_violin(x_var    = "nb.selective",
                                      y_var    = "net.dynamic.pct.rec",
                                      x_name   = "Contact reduction", 
-                                     y_name   = "Final size of epidemic",
+                                     y_name   = "Final outbreak size",
                                      show_p   = FALSE) 
   ),
   tar_target(
     export_plot_c2,
-    plot_c2 %>% export_plots("c2_final_size", 1200, 1000)
+    plot_c2 %>% export_plots("c2_final_size", 1800, 1000)
   ),
   ## C3: marginal effects for regression analysis ----
   ### local vs. global information x network size ----
@@ -188,15 +188,15 @@ list(
     plot_app_b11,
     ss_data_filtered %>% plot_scatter(x_var  = "nb.alpha",
                                       y_var  = "net.clustering.pre.epidemic.av",
-                                      x_name = "Preferred Proportion of Closed Triads (α)", 
-                                      y_name = expression("Clustering Coefficient at "~t["outbreak-1"]))
+                                      x_name = "Preferred proportion of closed triads (α)", 
+                                      y_name = expression("Clustering coefficient at "~t["outbreak-1"]))
   ),
   tar_target(
     plot_app_b12,
     ss_data_complete %>% plot_scatter(x_var  = "nb.alpha",
                                       y_var  = "net.clustering.pre.epidemic.av",
-                                      x_name = "Preferred Proportion of Closed Triads (α)", 
-                                      y_name = expression("Clustering Coefficient at "~t["outbreak-1"]))
+                                      x_name = "Preferred proportion of closed triads (α)", 
+                                      y_name = expression("Clustering coefficient at "~t["outbreak-1"]))
   ),
   tar_target(
     export_plot_app_b11,
@@ -211,14 +211,14 @@ list(
     plot_app_b21,
     ss_data_filtered %>% plot_scatter(x_var  = "nb.alpha",
                                       y_var  = "net.pathlength.pre.epidemic.av",
-                                      x_name = "Preferred Proportion of Closed Triads (α)", 
+                                      x_name = "Preferred proportion of closed triads (α)", 
                                       y_name = expression("Average path length at "~t["outbreak-1"]))
   ),
   tar_target(
     plot_app_b22,
     ss_data_complete %>% plot_scatter(x_var  = "nb.alpha",
                                       y_var  = "net.pathlength.pre.epidemic.av",
-                                      x_name = "Preferred Proportion of Closed Triads (α)", 
+                                      x_name = "Preferred proportion of closed triads (α)", 
                                       y_name = expression("Average path length at "~t["outbreak-1"]))
   ),
   tar_target(
@@ -235,14 +235,14 @@ list(
     ss_data_filtered %>% plot_scatter(x_var  = "nb.omega",
                                       y_var  = "net.assortativity.risk.perception.pre.epidemic",
                                       x_name = "Likelihood of ties similar in risk perception (ω)", 
-                                      y_name = expression("Homophily at "~t["outbreak-1"]))
+                                      y_name = expression("Health behavior homophily at "~t["outbreak-1"]))
   ),
   tar_target(
     plot_app_b32,
     ss_data_complete %>% plot_scatter(x_var  = "nb.omega",
                                       y_var  = "net.assortativity.risk.perception.pre.epidemic",
                                       x_name = "Likelihood of ties similar in risk perception (ω)", 
-                                      y_name = expression("Homophily at "~t["outbreak-1"]))
+                                      y_name = expression("Health behavior homophily at "~t["outbreak-1"]))
   ),
   tar_target(
     export_plot_app_b31,
@@ -256,11 +256,23 @@ list(
   ### C.1: effect of network size on final outbreak size ----
   tar_target(
     plot_app_c10,
-    ss_data_filtered %>% plot_violin(x_var    = "nb.selective",
+    ss_data_filtered %>% 
+      mutate(
+        nb.N.bin = cut(nb.N, 
+                           breaks = seq(80, 480, length.out = 7), 
+                           include.lowest = TRUE,
+                           labels = c("N = 80",
+                                      "N = 160",
+                                      "N = 240",
+                                      "N = 320",
+                                      "N = 400",
+                                      "N = 480"))
+      ) %>% 
+      plot_violin(x_var    = "nb.selective",
                                      y_var    = "net.dynamic.pct.rec",
                                      x_name   = "Contact reduction", 
-                                     y_name   = "Final size of epidemic",
-                                     wrap_var = "nb.N")
+                                     y_name   = "Final outbreak size",
+                                     wrap_var = "nb.N.bin")
   ),
   tar_target(
     export_plot_app_c10,
@@ -285,7 +297,7 @@ list(
       plot_violin(x_var    = "nb.selective",
                   y_var    = "net.dynamic.pct.rec",
                   x_name   = "Contact reduction", 
-                  y_name   = "Final size of epidemic",
+                  y_name   = "Final outbreak size",
                   wrap_var = "nb.gamma.bin")
   ),
   tar_target(
@@ -308,7 +320,7 @@ list(
       plot_violin(x_var    = "nb.selective",
                   y_var    = "net.dynamic.pct.rec",
                   x_name   = "Contact reduction", 
-                  y_name   = "Final size of epidemic",
+                  y_name   = "Final outbreak size",
                   wrap_var = "nb.sigma.bin")
   ),
   tar_target(
@@ -340,7 +352,7 @@ list(
       plot_violin(x_var    = "nb.selective",
                   y_var    = "net.dynamic.pct.rec",
                   x_name   = "Contact reduction", 
-                  y_name   = "Final size of epidemic",
+                  y_name   = "Final outbreak size",
                   wrap_var = "nb.gamma.bin ~ nb.sigma.bin")
   ),
   tar_target(
@@ -364,7 +376,7 @@ list(
       plot_violin(x_var    = "nb.selective",
                   y_var    = "net.dynamic.pct.rec",
                   x_name   = "Contact reduction", 
-                  y_name   = "Final size of epidemic",
+                  y_name   = "Final outbreak size",
                   wrap_var = "nb.d.bin")
   ),
   tar_target(
@@ -389,7 +401,7 @@ list(
       plot_violin(x_var    = "nb.selective",
                   y_var    = "net.dynamic.pct.rec",
                   x_name   = "Contact reduction", 
-                  y_name   = "Final size of epidemic",
+                  y_name   = "Final outbreak size",
                   wrap_var = "nb.alpha.bin")
   ),
   tar_target(
@@ -413,7 +425,7 @@ list(
       plot_violin(x_var    = "nb.selective",
                   y_var    = "net.dynamic.pct.rec",
                   x_name   = "Contact reduction", 
-                  y_name   = "Final size of epidemic",
+                  y_name   = "Final outbreak size",
                   wrap_var = "nb.omega.bin")
   ),
   tar_target(
@@ -445,7 +457,7 @@ list(
       plot_violin(x_var    = "nb.selective",
                   y_var    = "net.dynamic.pct.rec",
                   x_name   = "Contact reduction", 
-                  y_name   = "Final size of epidemic",
+                  y_name   = "Final outbreak size",
                   wrap_var = "nb.omega.bin ~ nb.alpha.bin")
   ),
   tar_target(
