@@ -125,15 +125,58 @@ plot_change_homophily <- function(rs_data) {
     geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = 0.3, color = NA) +
     labs(
       x = "Time step",
-      y = "Healht behavior homophily",
-      color = "Contact reduction",
-      fill = "Contact reduction"
+      y = "Health behavior homophily",
+      color = "Contact selection",
+      fill = "Contact selection"
     ) +
     theme_minimal() +
     xlim(1, 40) +
     scale_color_manual(values = color_palette) +
     scale_fill_manual(values = color_palette)
 
+  return(plot)
+}
+
+# Visualization of change of clustering over time
+plot_change_clustering <- function(rs_data) {
+  
+  # create a complete grid for all rounds and fill missing values with last entry for clustering
+  rs_data <- rs_data %>%
+    group_by(sim.cnt, nb.selective) %>%
+    complete(sim.round = 1:max(rs_data$sim.round)) %>% 
+    fill(net.clustering.av, .direction = "down")
+  
+  # calculate the median and interquartile ranges
+  summary_data <- rs_data %>%
+    group_by(sim.round, nb.selective) %>%
+    summarize(
+      mdn = median(net.clustering.av),
+      Q1 = quantile(net.clustering.av, 0.25),
+      Q3 = quantile(net.clustering.av, 0.75)
+    )
+  
+  # viridis colors
+  nb_selective_values <- unique(summary_data$nb.selective)
+  color_palette <- setNames(viridis(length(nb_selective_values), 
+                                    option = "viridis", 
+                                    direction = -1), 
+                            nb_selective_values)
+  
+  # plot the data
+  plot <- ggplot(summary_data, aes(x = sim.round, y = mdn, color = nb.selective, fill = nb.selective)) +
+    geom_line(linewidth = 1) +
+    geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = 0.3, color = NA) +
+    labs(
+      x = "Time step",
+      y = "Network clustering",
+      color = "Contact selection",
+      fill = "Contact selection"
+    ) +
+    theme_minimal() +
+    xlim(1, 40) +
+    scale_color_manual(values = color_palette) +
+    scale_fill_manual(values = color_palette)
+  
   return(plot)
 }
 
@@ -167,8 +210,8 @@ plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_va
     labs(
       x = x_name,
       y = y_name,
-      color = "Contact reduction",
-      fill = "Contact reduction"
+      color = "Contact selection",
+      fill = "Contact selection"
     ) + 
     theme_minimal() +
     scale_color_manual(values = color_palette) +

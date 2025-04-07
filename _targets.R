@@ -95,14 +95,22 @@ list(
   
   
   # visualizations ----
-  ## C1: change of homophily over time between conditions ----
+  ## C1: change of homophily and clustering over time between conditions ----
   tar_target(
-    plot_c1,
+    plot_c1_1,
     rs_data_filtered %>% plot_change_homophily()
   ),
   tar_target(
-    export_plot_c1,
-    plot_c1 %>% export_plots("c1_change_homophily", 1800, 1000)
+    export_plot_c1_1,
+    plot_c1_1 %>% export_plots("c1_1_change_homophily", 1800, 1000)
+  ),
+  tar_target(
+    plot_c1_2,
+    rs_data_filtered %>% plot_change_clustering()
+  ),
+  tar_target(
+    export_plot_c1_2,
+    plot_c1_2 %>% export_plots("c1_2_change_clustering", 1800, 1000)
   ),
   ## C2: final oubtreak size by reduction type ----
   tar_target(
